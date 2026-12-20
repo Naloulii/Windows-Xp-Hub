@@ -1345,8 +1345,7 @@ function openItem(it) {
 function openExplorer(folder) {
   const ex = { cur: folder, hist: [folder], i: 0 };
   const w = createWindow({
-    title: folderName(folder), icon: folderIconSpec(folder), w: 640, h: 430, minW: 260, minH: 180,
-    onActive: a => { if (a) w.refresh && 0; }
+    title: folderName(folder), icon: folderIconSpec(folder), w: 640, h: 430, minW: 260, minH: 180
   });
   w.ex = ex;
   const side = el('div', { class: 'exp-side' });
