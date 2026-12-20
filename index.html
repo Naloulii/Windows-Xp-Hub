@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0054E3">
+<link rel="icon" type="image/png" href="assets/windows-xp.png">
+<title>Windows xp</title>
+<style>
+/* =====================================================================
+   WINDOWS XP – THÈME LUNA BLEU
+   Palette : #0054E3 royal · #3B93FF brillant · #3C9A3C vert Démarrer
+             #ECE9D8 beige · #E34B32 fermer · #FFFFFF
+   ===================================================================== */
+:root{
+  --xp-blue:#0054E3; --xp-bright:#3B93FF; --xp-green:#3C9A3C; --xp-beige:#ECE9D8;
+  --xp-close:#E34B32; --xp-sel:#316ac5; --tb-h:30px;
+  --font:Tahoma,"Trebuchet MS",Verdana,Geneva,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font:11px/1.35 var(--font);color:#000;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:default}
+input,textarea,select{font:11px var(--font);-webkit-user-select:text;user-select:text}
+:focus-visible{outline:1px dotted #000;outline-offset:-2px}
+img,svg{-webkit-user-drag:none}
+
+#screen{position:fixed;inset:0;overflow:hidden}
+#desktop{position:absolute;left:0;top:0;right:0;bottom:var(--tb-h);overflow:hidden;z-index:1;background:#3a6ea5;touch-action:none}
+#iconlayer{position:absolute;inset:0;pointer-events:none}
+#winlayer{position:absolute;inset:0;pointer-events:none}
+.selrect{position:absolute;z-index:2;background:rgba(49,106,197,.35);border:1px solid #316ac5;pointer-events:none}
+.dragging iframe{pointer-events:none!important}
+
+/* ---------- Icônes ---------- */
+.ico{display:inline-block;flex:none;width:32px;height:32px}
+.ico img,.ico svg{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.dicon{position:absolute;width:80px;padding:3px 2px;text-align:center;color:#fff;text-shadow:1px 1px 2px #000,0 0 3px #000;
+  pointer-events:auto;touch-action:none;border:1px solid transparent}
+.dicon .ico{display:block;margin:0 auto 3px}
+.dicon .lbl{display:inline-block;max-width:76px;padding:1px 3px;word-break:break-word;font-size:11px;line-height:1.25}
+.dicon.sel .lbl{background:var(--xp-sel);text-shadow:none}
+.dicon.sel .ico{filter:brightness(.78) saturate(1.3)}
+.dicon:focus-visible{outline:none}
+.dicon:focus-visible .lbl{outline:1px dotted #fff;outline-offset:0}
+.dicon.drop-hover .ico{filter:brightness(.7) saturate(1.4)}
+.dicon.in-exp{position:relative;width:88px;color:#000;text-shadow:none;margin:2px}
+.dicon.in-exp:focus-visible .lbl{outline-color:#000}
+.dicon.in-exp.sel .lbl{color:#fff}
+.ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.75;color:#fff;text-align:center;text-shadow:1px 1px 2px #000;width:80px}
+.ghost .ico{display:block;margin:0 auto}
+.ghost b{position:absolute;right:14px;top:-6px;background:var(--xp-close);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+
+/* ---------- Fenêtres ---------- */
+.win{position:absolute;display:flex;flex-direction:column;pointer-events:auto;background:#0831d9;border-radius:8px 8px 0 0;
+  padding:0 4px 4px;min-width:150px;min-height:80px;box-shadow:1px 2px 8px rgba(0,0,0,.55),inset 0 0 0 1px #0019a0;
+  animation:winIn .14s ease-out}
+.win.inactive{background:#6582f5;box-shadow:1px 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px #4a64c8}
+.win.max{border-radius:0;padding:0 3px 3px}
+@keyframes winIn{from{opacity:0;transform:scale(.97)}}
+.titlebar{height:30px;flex:none;display:flex;align-items:center;gap:5px;margin:0 -4px;padding:0 5px 0 7px;border-radius:8px 8px 0 0;
+  color:#fff;font:bold 13px var(--font);text-shadow:1px 1px 0 #0f1089;touch-action:none;overflow:hidden;
+  background:linear-gradient(to bottom,#0997ff 0%,#0053ee 8%,#0050ee 40%,#06f 88%,#06f 93%,#005bff 95%,#003dd7 96%,#003dd7 100%)}
+.win.max .titlebar{border-radius:0;margin:0 -3px}
+.win.inactive .titlebar{color:#d8e4f8;text-shadow:none;
+  background:linear-gradient(to bottom,#7697e7 0%,#7e9ee3 3%,#94afe8 6%,#97b4e9 8%,#82a5e4 14%,#7c9fe2 17%,#7996de 25%,#7b99e1 56%,#82a9e9 81%,#80a5e7 89%,#7b96e1 94%,#7a93df 97%,#abbae3 100%)}
+.titlebar .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlebar .ico{width:16px;height:16px}
+.tb{width:22px;height:22px;flex:none;padding:0;margin-left:2px;border:1px solid #fff;border-radius:4px;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,#78a8ff 0%,#2a63de 55%,#1b45b8 100%);box-shadow:inset 0 0 2px rgba(255,255,255,.6)}
+.tb:hover{filter:brightness(1.18)}
+.tb:active{filter:brightness(.85)}
+.tb.close{background:radial-gradient(circle at 30% 25%,#f4a999 0%,#E34B32 55%,#b53420 100%)}
+.tb:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.win.inactive .tb{opacity:.7}
+.wbody{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--xp-beige);overflow:hidden}
+.rz{position:absolute;z-index:6;touch-action:none}
+.rz-n{top:-2px;left:10px;right:10px;height:5px;cursor:n-resize}
+.rz-s{bottom:0;left:10px;right:10px;height:5px;cursor:s-resize}
+.rz-w{left:0;top:10px;bottom:10px;width:5px;cursor:w-resize}
+.rz-e{right:0;top:10px;bottom:10px;width:5px;cursor:e-resize}
+.rz-nw{left:0;top:-2px;width:10px;height:10px;cursor:nw-resize}
+.rz-ne{right:0;top:-2px;width:10px;height:10px;cursor:ne-resize}
+.rz-sw{left:0;bottom:0;width:10px;height:10px;cursor:sw-resize}
+.rz-se{right:0;bottom:0;width:12px;height:12px;cursor:se-resize}
+.win.max .rz{display:none}
+@media (pointer:coarse){.rz-n,.rz-s{height:12px}.rz-w,.rz-e{width:12px}.rz-nw,.rz-ne,.rz-sw,.rz-se{width:20px;height:20px}}
+
+.menubar{display:flex;flex:none;gap:0;padding:1px 2px;background:var(--xp-beige);border-bottom:1px solid #d6d0bb}
+.menubar button{background:none;border:1px solid transparent;padding:2px 7px;font:inherit}
+.menubar button:hover,.menubar button:focus-visible{background:var(--xp-sel);color:#fff;outline:none}
+.toolbar{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 4px;background:var(--xp-beige);border-bottom:1px solid #d6d0bb}
+.tbtn{display:flex;align-items:center;gap:4px;min-height:24px;padding:2px 6px;background:none;border:1px solid transparent;border-radius:3px;font:inherit;white-space:nowrap}
+.tbtn:hover:not(:disabled){border-color:#9d9a8a;background:linear-gradient(#fff,#e8e4d2)}
+.tbtn:active:not(:disabled){background:#d6d0bb;box-shadow:inset 1px 1px 2px rgba(0,0,0,.25)}
+.tbtn:disabled{opacity:.45}
+.tbtn svg{width:20px;height:20px;flex:none}
+.tsep{width:1px;align-self:stretch;margin:2px 3px;background:#b9b5a0;box-shadow:1px 0 #fff}
+.win.compact .lbl-opt{display:none}
+.statusbar{display:flex;flex:none;gap:8px;align-items:center;padding:2px 6px;background:var(--xp-beige);border-top:1px solid #d6d0bb;min-height:20px}
+.statusbar .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.infobar{display:flex;flex:none;gap:8px;align-items:center;padding:4px 8px;background:#ffffe1;border-bottom:1px solid #aca899;color:#000}
+.infobar span{flex:1}
+.infobar button{border:0;background:none;font-size:14px;padding:0 4px}
+.xpbtn{min-width:75px;min-height:23px;padding:2px 12px;border:1px solid #003c74;border-radius:3px;font:11px var(--font);
+  background:linear-gradient(#fff,#ecebe5 86%,#d8d0c4);color:#000}
+.xpbtn.def{box-shadow:inset 0 0 0 2px #8db2f3}
+.xpbtn:hover:not(:disabled){box-shadow:inset 0 0 0 2px #f6c14b}
+.xpbtn:active{background:#d6d0c5;box-shadow:none}
+.xpbtn:disabled{color:#a0a0a0;border-color:#a0a0a0}
+input[type=text],input[type=url],input[type=file],input:not([type]),select,textarea{border:1px solid #7f9db9;background:#fff;padding:2px 3px;min-width:0}
+
+/* ---------- Menus contextuels ---------- */
+.ctx{position:fixed;z-index:9000;min-width:176px;padding:2px;background:#fff;border:1px solid #aca899;box-shadow:2px 2px 4px rgba(0,0,0,.4);font-size:11px}
+.ctx hr{border:0;border-top:1px solid #d6d0bb;margin:2px 1px}
+.ctx-item{position:relative}
+.ctx button{display:flex;align-items:center;width:100%;padding:4px 24px 4px 24px;border:0;background:none;text-align:left;white-space:nowrap;font:inherit}
+.ctx button.bold{font-weight:bold}
+.ctx button:hover:not(:disabled),.ctx button:focus-visible{background:var(--xp-sel);color:#fff;outline:none}
+.ctx button:disabled{color:#aca899}
+.ctx .has-sub>button::after{content:"▸";margin-left:auto;padding-left:14px}
+.ctx.sub{display:none;position:absolute;left:100%;top:-3px;z-index:1}
+.ctx .ctx-item:hover>.ctx.sub,.ctx .ctx-item.open>.ctx.sub{display:block}
+.ctx.flip .ctx.sub{left:auto;right:100%}
+
+/* ---------- Barre des tâches ---------- */
+#taskbar{position:absolute;left:0;right:0;bottom:0;height:var(--tb-h);z-index:50;display:flex;align-items:stretch;
+  background:linear-gradient(to bottom,#1f2f86 0%,#3165c4 3%,#3682e5 6%,#4490e6 10%,#3883e5 12%,#2b71e0 15%,#2663da 18%,#235bd6 20%,#2258d5 23%,#2157d6 38%,#245ddb 54%,#2562df 86%,#245fdc 89%,#2158d4 92%,#1d4ec0 95%,#1941a5 98%)}
+#startbtn{display:flex;align-items:center;gap:4px;height:100%;padding:0 20px 0 8px;border:0;border-radius:0 14px 14px 0;color:#fff;
+  background:linear-gradient(to bottom,#6fcf6f 0%,#3C9A3C 14%,#3C9A3C 58%,#2f822f 88%,#1f6a1f 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset -2px -3px 5px rgba(0,0,0,.35),2px 0 5px rgba(0,0,0,.45);
+  font:italic bold 20px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px 2px rgba(0,0,0,.7);letter-spacing:-.5px;cursor:pointer}
+#startbtn:hover{filter:brightness(1.1)}
+#startbtn.on,#startbtn:active{filter:brightness(.85)}
+#startbtn:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#startbtn .ico{width:24px;height:24px}
+#tasks{flex:1;display:flex;gap:3px;align-items:center;padding:0 6px;min-width:0;overflow:hidden}
+.task{display:flex;align-items:center;gap:5px;flex:0 1 160px;min-width:34px;max-width:160px;height:24px;padding:0 6px;border:1px solid #1a4ab9;border-radius:3px;
+  background:linear-gradient(to bottom,#5b9bf8,#3c81f3 20%,#3576ee 80%,#2c63d4);color:#fff;text-align:left;overflow:hidden;white-space:nowrap}
+.task .ico{width:16px;height:16px}
+.task span{overflow:hidden;text-overflow:ellipsis}
+.task:hover{filter:brightness(1.1)}
+.task.active{background:linear-gradient(to bottom,#1a4fb8,#1e52b7 30%,#2358c4);box-shadow:inset 1px 1px 3px rgba(0,0,0,.55)}
+.task:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#tray{display:flex;align-items:center;gap:8px;padding:0 10px;color:#fff;border-left:1px solid #1042af;box-shadow:inset 1px 0 1px #18bbff;
+  background:linear-gradient(to bottom,#0c59b9 1%,#139ee9 6%,#18b5f2 10%,#139beb 14%,#1290e8 19%,#0d8dea 63%,#0d9ff1 81%,#0f9eed 88%,#119be9 91%,#1392e2 94%,#137ed7 97%,#095bc9 100%)}
+#tray button{background:none;border:0;color:#fff;padding:2px;display:flex;align-items:center}
+#tray button:focus-visible{outline:1px dotted #fff}
+#volbtn svg{width:16px;height:16px}
+#clock{font-size:11px}
+#volpop{position:absolute;right:6px;bottom:calc(var(--tb-h) + 4px);z-index:60;width:150px;padding:8px 10px;background:#ece9d8;border:1px solid #003c74;border-radius:4px;box-shadow:2px 2px 6px rgba(0,0,0,.5)}
+#volpop h4{margin:0 0 6px;font-size:11px}
+#volpop input[type=range]{width:100%}
+#volpop label{display:flex;gap:5px;align-items:center;margin-top:6px}
+
+/* ---------- Menu Démarrer ---------- */
+#startmenu{position:absolute;left:0;bottom:var(--tb-h);z-index:60;width:min(390px,100vw);max-height:calc(100% - var(--tb-h));display:flex;flex-direction:column;
+  border:1px solid #0831d9;border-bottom:0;border-radius:8px 8px 0 0;overflow:hidden;box-shadow:2px -2px 8px rgba(0,0,0,.5);background:#245edb}
+.sm-head{display:flex;align-items:center;gap:10px;height:56px;flex:none;padding:0 10px;color:#fff;font:bold 15px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px 2px #000;
+  background:linear-gradient(to bottom,#1868ce 0%,#0e60cb 12%,#0e60cb 20%,#1164cf 32%,#1667cf 33%,#1b6cd3 47%,#1e70d6 54%,#2476dc 60%,#297ae0 65%,#357fe4 77%,#3b86e8 79%,#3d87e9 100%)}
+.sm-av{width:42px;height:42px;border:2px solid #fff;border-radius:5px;overflow:hidden;background:#fff;box-shadow:1px 1px 3px rgba(0,0,0,.5)}
+.sm-av .ico{width:100%;height:100%}
+.sm-cols{display:flex;flex:1;min-height:0;border-top:2px solid #f08a1f;border-bottom:2px solid #3b6fd8}
+.sm-left{flex:1.15;min-width:0;background:#fff;overflow-y:auto;padding:4px 0}
+.sm-right{flex:1;min-width:0;background:#d3e5fa;border-left:1px solid #95bdee;overflow-y:auto;padding:4px 0;color:#00136b}
+.sm-item{display:flex;align-items:center;gap:7px;width:100%;padding:5px 8px;border:0;background:none;text-align:left}
+.sm-item:hover,.sm-item:focus-visible{background:var(--xp-sel);color:#fff;outline:none}
+.sm-item .ico{width:26px;height:26px}
+.sm-item small{display:block;font-size:10px;opacity:.75}
+.sm-item b{display:block}
+.sm-sep{height:1px;margin:4px 10px;background:linear-gradient(90deg,transparent,#c5c9d4,transparent)}
+.sm-sub{padding:2px 10px;color:#6a6a6a;font-size:10px}
+.sm-all{border-top:1px solid #d6d0bb;margin-top:4px;font-weight:bold;justify-content:center;gap:8px}
+.sm-all i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--xp-green);color:#fff;font-style:normal;font-size:10px}
+.sm-foot{display:flex;justify-content:flex-end;align-items:center;gap:14px;height:40px;flex:none;padding:0 10px;color:#fff;
+  background:linear-gradient(to bottom,#4282d6 0%,#2f6fcf 50%,#1b52b3 100%)}
+.sm-foot button{display:flex;align-items:center;gap:6px;background:none;border:0;color:#fff;padding:4px 6px;border-radius:3px}
+.sm-foot button:hover,.sm-foot button:focus-visible{background:rgba(255,255,255,.22);outline:none}
+.sm-foot .ico{width:24px;height:24px}
+@media (pointer:coarse){.sm-item{padding:9px 8px}.ctx button{padding-top:8px;padding-bottom:8px}.menubar button{padding:5px 9px}}
+
+/* ---------- Boîtes de dialogue ---------- */
+.modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.0)}
+.dlg{animation:none;max-width:calc(100vw - 8px)}
+.dlgbody{padding:14px 14px 10px;gap:10px;background:var(--xp-beige)}
+.dlgrow{display:flex;gap:14px;align-items:flex-start}
+.dlgmsg{white-space:pre-line;font-size:12px;line-height:1.45;padding-top:2px;min-width:0;overflow-wrap:anywhere}
+.dlgfields{display:flex;flex-direction:column;gap:6px;margin-left:46px}
+.frow{display:flex;flex-direction:column;gap:2px}
+.frow input{width:100%}
+.dlgerr{color:#c00;min-height:0;margin-left:46px}
+.dlgbtns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:4px}
+
+/* ---------- Explorateur ---------- */
+.addrrow{display:flex;flex:none;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid #d6d0bb}
+.addrfield{flex:1;min-width:0;display:flex;align-items:center;gap:5px;padding:2px 4px;background:#fff;border:1px solid #7f9db9;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.addrfield .ico{width:16px;height:16px}
+.exp{display:flex;flex:1;min-height:0;background:#fff}
+.exp-side{width:184px;flex:none;overflow:auto;padding:10px 8px;background:linear-gradient(to bottom,#7ba2e7,#6375d6)}
+.win.narrow .exp-side{display:none}
+.sp-box{margin-bottom:10px;border-radius:6px 6px 0 0;overflow:hidden}
+.sp-h{padding:4px 9px;font-weight:bold;color:#215dc6;background:linear-gradient(90deg,#fff,#c6d3f7)}
+.sp-b{display:flex;flex-direction:column;gap:5px;padding:7px 9px;background:#d6dff7}
+.sp-link{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:#215dc6;text-align:left}
+.sp-link:hover:not(:disabled){color:#428eff;text-decoration:underline}
+.sp-link:disabled{color:#8a9cc4}
+.sp-link .ico{width:16px;height:16px}
+.exp-main{flex:1;min-width:0;overflow:auto;padding:6px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;background:#fff;touch-action:pan-y}
+.exp-main.dropok{box-shadow:inset 0 0 0 2px #7aa7f0}
+
+/* ---------- IE6 ---------- */
+.ie-addr{display:flex;flex:none;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid #d6d0bb}
+.ie-addr input{flex:1;min-width:0;height:22px}
+.ie-links{display:flex;flex:none;align-items:center;gap:2px;padding:2px 6px;overflow:hidden;border-bottom:1px solid #b9b5a0;white-space:nowrap}
+.ie-links .tbtn{min-height:20px;padding:1px 6px}
+.ie-links .tbtn .ico{width:16px;height:16px}
+.ie-view{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid #7f9db9;margin:0 2px;position:relative}
+.ie-view iframe{flex:1;width:100%;border:0;background:#fff}
+.shield{position:absolute;inset:0;display:none;z-index:3}
+.win.inactive .shield{display:block}
+.throb{margin-left:auto;width:32px;height:28px;padding:2px;background:#fff;border-left:1px solid #b9b5a0}
+.throb.busy .ico{animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Jeux ---------- */
+.gstage{flex:1;min-height:0;position:relative;background:#111;display:flex;flex-direction:column}
+.gstage:fullscreen{background:#000}
+.gstage iframe{flex:1;width:100%;border:0;background:#fff}
+.snk-hud{display:flex;justify-content:space-between;gap:6px;padding:6px 10px;background:#0c1a12;color:#8dff8d;font:bold 13px "Lucida Console",Consolas,monospace;border-bottom:2px solid #1f5a2e;flex:none}
+.snk-hud b{color:#fff}
+.snk-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#061008;padding:6px;overflow:hidden}
+.snk-cv{display:block;border:3px ridge #2f7d2f;image-rendering:auto;touch-action:none;background:#0b1c12;outline-offset:2px;max-width:100%}
+.snk-pad{display:none;flex:none;grid-template-columns:repeat(3,56px);grid-template-areas:". up ." "left . right" ". down .";gap:6px;justify-content:center;padding:6px;background:#061008}
+.snk-pad button{height:44px;border:1px solid #3a8a3a;border-radius:6px;background:#12301d;color:#8dff8d;font-size:18px;touch-action:none}
+.snk-pad button:active{background:#1d5a33}
+@media (pointer:coarse),(max-width:700px){.snk-pad{display:grid}}
+
+/* ---------- Bloc-notes ---------- */
+.np{flex:1;width:100%;min-height:0;resize:none;border:0;outline:0;padding:3px;font:13px "Lucida Console",Consolas,"Courier New",monospace;background:#fff;color:#000}
+
+/* ---------- Propriétés d'affichage ---------- */
+.dp{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.dp-tabs{display:flex;gap:2px}
+.dp-tabs span{padding:3px 12px;border:1px solid #919b9c;border-bottom:0;border-radius:3px 3px 0 0;background:#fcfcfe}
+.dp-page{border:1px solid #919b9c;background:#fcfcfe;padding:10px;display:flex;flex-direction:column;gap:8px}
+.dp-mon{align-self:center;width:176px;height:138px;padding:14px 14px 28px;border-radius:10px;background:linear-gradient(#d9d6c6,#b9b5a0);border:1px solid #7a7767;position:relative}
+.dp-mon div{width:100%;height:100%;border:2px inset #555;background:#3a6ea5 center/cover}
+.dp-mon::after{content:"";position:absolute;bottom:8px;left:50%;width:36px;height:8px;margin-left:-18px;background:#a09c88;border-radius:2px}
+.dp select{width:100%}
+.dp .frow-h{display:flex;gap:6px;align-items:center}
+.dp .frow-h input[type=text]{flex:1}
+.dp-btns{display:flex;justify-content:flex-end;gap:6px;padding:0 10px 10px}
+
+/* ---------- Écrans plein : boot, bienvenue, extinction ---------- */
+#dim{position:fixed;inset:0;z-index:9500;opacity:0;background:rgba(0,0,0,.12);-webkit-backdrop-filter:grayscale(1) brightness(.62);backdrop-filter:grayscale(1) brightness(.62);transition:opacity 1s ease}
+#dim.on{opacity:1}
+#sdlg{position:fixed;z-index:9600;left:50%;top:50%;transform:translate(-50%,-50%);width:min(410px,94vw);border-radius:6px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.7);border:1px solid #00309c}
+.sd-top{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px;color:#fff;font:italic 19px "Trebuchet MS",Tahoma,sans-serif;background:linear-gradient(#00309c,#0a47c9)}
+.sd-top .ico{width:30px;height:30px}
+.sd-mid{display:flex;justify-content:space-around;gap:6px;padding:22px 10px 18px;background:linear-gradient(#6a8be0,#5a7edc);border-top:2px solid #f08a1f}
+.sd-opt{display:flex;flex-direction:column;align-items:center;gap:8px;width:96px;padding:6px 2px;border:1px solid transparent;border-radius:4px;background:none;color:#fff;font-size:12px}
+.sd-opt .ico{width:44px;height:44px}
+.sd-opt:hover,.sd-opt:focus-visible{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.6);outline:none}
+.sd-bot{display:flex;justify-content:flex-end;padding:10px 14px;background:linear-gradient(#0a47c9,#00309c)}
+#vidlayer{position:fixed;inset:0;z-index:12000;background:#000;display:grid;place-items:center}
+#vidlayer video{position:absolute;inset:0;width:100vw;height:100vh;object-fit:cover;background:#000}
+.vid-back{position:absolute;right:14px;bottom:14px;z-index:3;padding:6px 12px;border:1px solid rgba(255,255,255,.4);border-radius:3px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;opacity:.35;transition:opacity .2s}
+.vid-back:hover,.vid-back:focus-visible{opacity:1}
+.vid-play{position:absolute;z-index:2;padding:14px 26px;font-size:16px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff}
+.vid-demo{position:relative;z-index:2;width:min(560px,94vw);background:#0831d9;border-radius:8px 8px 0 0;padding:0 4px 4px;box-shadow:0 8px 30px rgba(0,0,0,.8)}
+.vid-demo .screen{background:#000;color:#cfe0ff;padding:26px 22px;min-height:190px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.5}
+.vid-demo code{background:#10204a;color:#9fd0ff;padding:3px 7px;border-radius:3px;font:12px Consolas,monospace;user-select:text;overflow-wrap:anywhere}
+.vid-demo .ctl{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#e9e6d6,#cfcab4)}
+.vid-demo .bar{flex:1;height:6px;border-radius:3px;background:#8a8672}
+#offscreen{position:fixed;inset:0;z-index:13000;background:#000;display:grid;place-items:center;color:#8fa6d6;text-align:center}
+#offscreen .pw{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px}
+#offscreen button.relance{display:flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid #3a4a78;border-radius:6px;background:#0a0f1e;color:#cfe0ff;font-size:14px}
+#offscreen button.relance:hover,#offscreen button.relance:focus-visible{background:#14204a;border-color:#6f8fe0;outline:none}
+#offscreen .ico{width:28px;height:28px}
+#welcome{position:fixed;inset:0;z-index:13500;display:flex;flex-direction:column;background:#5a7edc;color:#fff;transition:opacity .4s}
+#welcome.fade{opacity:0}
+.w-bar{height:16vh;min-height:60px;background:#00309c;flex:none}
+.w-bar.top{border-bottom:2px solid #96b4f0}
+.w-bar.bot{border-top:2px solid #f08a1f}
+.w-main{flex:1;display:flex;align-items:center;justify-content:center;gap:5vw;padding:0 6vw;background:radial-gradient(circle at 25% 40%,#7d9ef0,#5a7edc 55%)}
+.w-logo{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:bold 34px "Trebuchet MS",Tahoma,sans-serif}
+.w-logo small{font:12px var(--font);opacity:.85}
+.w-sep{width:2px;height:min(34vh,200px);background:linear-gradient(transparent,#fff,transparent)}
+#wtxt{font:italic 38px "Trebuchet MS",Tahoma,sans-serif;text-shadow:2px 2px 3px rgba(0,0,40,.5)}
+@media (max-width:600px){.w-main{flex-direction:column;gap:20px}.w-sep{width:min(60vw,240px);height:2px;background:linear-gradient(90deg,transparent,#fff,transparent)}.w-logo{align-items:center}#wtxt{font-size:30px}}
+#boot{position:fixed;inset:0;z-index:13600;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.b-inner{display:flex;flex-direction:column;align-items:center;gap:34px;animation:bootFadeIn .6s ease-out}
+@keyframes bootFadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.b-logo{display:flex;flex-direction:column;align-items:flex-start}
+.b-ms{font:13px "Trebuchet MS",Tahoma,sans-serif;letter-spacing:.4px;margin-left:56px}
+.b-win{display:flex;align-items:center;gap:10px;font:bold 46px "Franklin Gothic Medium","Trebuchet MS",Tahoma,sans-serif;letter-spacing:-1px}
+.b-win .ico{width:50px;height:50px}
+.b-win sup{font-size:22px;color:#f08a1f;font-style:italic;margin-left:3px;vertical-align:top;position:relative;top:-4px}
+.pb{width:150px;height:17px;border:2px solid #b2b2b2;border-radius:5px;overflow:hidden;position:relative;background:#000}
+.pb .blocks{position:absolute;top:2px;left:0;display:flex;gap:2px;animation:pb 1.6s linear infinite!important}
+.pb i{display:block;width:10px;height:9px;border-radius:1px;background:linear-gradient(#7fb0ff,#2d5fe0 55%,#1b43b0)}
+@keyframes pb{from{transform:translateX(-40px)}to{transform:translateX(152px)}}
+.b-foot{position:absolute;left:0;right:0;bottom:16px;padding:0 24px;display:flex;justify-content:space-between;color:#cfcfcf;font:11px var(--font)}
+.b-foot .m{font:bold 18px "Trebuchet MS",sans-serif;color:#fff}
+#skip{position:fixed;z-index:13700;right:12px;bottom:12px;padding:4px 10px;border:1px solid rgba(255,255,255,.25);border-radius:3px;background:rgba(0,0,0,.35);color:#c8c8c8;font-size:11px;opacity:.6}
+#skip:hover,#skip:focus-visible{opacity:1;color:#fff}
+
+@media (max-width:700px){
+  #startbtn{padding-right:14px;font-size:17px}
+  #startbtn .ico{width:20px;height:20px}
+  .task{flex-basis:90px}
+  .sm-cols{flex-direction:column;overflow-y:auto}
+  .sm-left,.sm-right{flex:none;overflow:visible}
+  .sm-right{border-left:0;border-top:1px solid #95bdee}
+  #tray{padding:0 6px;gap:5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *:not(.pb .blocks),*:not(.pb .blocks)::before,*:not(.pb .blocks)::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="screen">
+  <div id="desktop" aria-label="Bureau">
+    <div id="iconlayer"></div>
+    <div id="winlayer"></div>
+  </div>
+  <div id="startmenu" hidden role="menu" aria-label="Menu Démarrer"></div>
+  <div id="volpop" hidden role="dialog" aria-label="Volume">
+    <h4>Volume</h4>
+    <input type="range" id="volrange" min="0" max="100" aria-label="Volume sonore">
+    <label><input type="checkbox" id="volmute"> Muet</label>
+  </div>
+  <div id="taskbar">
+    <button id="startbtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="startico"></span><span>démarrer</span></button>
+    <div id="tasks" role="toolbar" aria-label="Fenêtres ouvertes"></div>
+    <div id="tray">
+      <button id="volbtn" type="button" aria-label="Volume"></button>
+      <button id="clock" type="button" aria-label="Date et heure">--:--</button>
+    </div>
+  </div>
+</div>
+
+<div id="dim" hidden></div>
+<div id="sdlg" hidden role="dialog" aria-modal="true" aria-label="Arrêter l'ordinateur">
+  <div class="sd-top"><span id="sdflag"></span><span>Arrêter l'ordinateur</span></div>
+  <div class="sd-mid" id="sdmid"></div>
+  <div class="sd-bot"><button class="xpbtn" id="sdcancel" type="button">Annuler</button></div>
+</div>
+<div id="vidlayer" hidden></div>
+<div id="offscreen" hidden></div>
+<div id="welcome" hidden>
+  <div class="w-bar top"></div>
+  <div class="w-main">
+    <div class="w-logo"><span id="wflag"></span><span>Windows<sup style="font-size:.55em;color:#f5a33c;font-style:italic">xp</sup></span><small>Édition Familiale</small></div>
+    <div class="w-sep"></div>
+    <div id="wtxt">Bienvenue</div>
+  </div>
+  <div class="w-bar bot"></div>
+</div>
+<div id="boot" hidden></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   ★ CONFIGURATION CENTRALISÉE – c'est ici que vous personnalisez tout ★
+   ===================================================================== */
+const XP_ASSETS = "assets";
+const XP_ICO = XP_ASSETS + "/Icons/Windows XP/ico/shell32.dll";
+const XP_WALL = XP_ASSETS + "/Wallpapers/Windows XP/Desktop";
+
+const CONFIG = {
+  // Nom affiché en haut du Menu Démarrer
+  userName: "Joueur",
+
+  // Fond d'écran par défaut : URL ou chemin (.png .jpg .webp .svg .bmp).
+  // Utilise l'image officielle « Bliss.bmp » de Windows XP.
+  wallpaper: XP_WALL + "/Bliss.bmp",
+
+  // Page d'accueil du navigateur IE6. "about:home" = portail intégré listant vos jeux.
+  browserHome: "about:home",
+
+  // Vidéo jouée en plein écran quand on clique sur « Arrêter » (.mp4, .webm ou lien YouTube).
+  shutdownVideoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+
+  // Icônes officielles de Windows XP (.ico extraits de shell32.dll).
+  // Si une image est introuvable, l'icône SVG intégrée est utilisée automatiquement.
+  icons: {
+    start:        XP_ASSETS + "/windows-xp.png", // logo du bouton Démarrer et favicon
+    user:         XP_ICO + "/ICON269_1.ico",  // avatar du Menu Démarrer
+    computer:     XP_ICO + "/ICON16_1.ico",   // Poste de travail
+    myDocuments:  XP_ICO + "/ICON235_1.ico",  // Mes documents
+    recycleEmpty: XP_ICO + "/ICON32_1.ico",   // Corbeille vide
+    recycleFull:  XP_ICO + "/ICON33_1.ico",   // Corbeille pleine
+    browser:      XP_ICO + "/ICON512_1.ico",  // Internet Explorer
+    folder:       XP_ICO + "/ICON4_1.ico",    // Dossier fermé
+    folderOpen:   XP_ICO + "/ICON5_1.ico",    // Dossier ouvert
+    textFile:     XP_ICO + "/ICON152_1.ico",  // Fichier texte
+    notepad:      XP_ICO + "/ICON152_1.ico",  // Bloc-notes
+    game:         XP_ICO + "/ICON37_1.ico",   // Icône par défaut d'un jeu sans icône
+    info:         XP_ICO + "/ICON1001_1.ico", // Information
+    question:     XP_ICO + "/ICON24_1.ico",   // Aide / Question
+    error:        XP_ICO + "/ICON200_1.ico",  // Erreur
+    power:        XP_ICO + "/ICON28_1.ico",   // Arrêter
+    logoff:       XP_ICO + "/ICON45_1.ico",   // Fermer la session
+    sleep:        XP_ICO + "/ICON221_1.ico"   // Mettre en veille
+  },
+
+  // Vos jeux web. Chaque entrée :
+  //   id      : identifiant unique (lettres/chiffres/tirets)
+  //   title   : nom affiché sous l'icône
+  //   url     : adresse du jeu (https://… ou chemin relatif) – ou "builtin:snake" pour le jeu intégré
+  //   icon    : chemin/URL de l'icône ("" = icône par défaut)
+  //   width / height : taille de la fenêtre par défaut (px)
+  games: [
+    {
+      id: "trivial-pursuit",
+      title: "Trivial Pursuit",
+      url: "https://naloulii.github.io/Trivial-Pursuit-Web/",
+      icon: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#0f172a" stroke="#f8fafc" stroke-width="4"/><path d="M 30 30 L 30.00 7.00 A 23 23 0 0 1 49.92 18.50 Z" fill="#2563eb" stroke="#0f172a" stroke-width="1.6"/><path d="M 30 30 L 49.92 18.50 A 23 23 0 0 1 49.92 41.50 Z" fill="#ec4899" stroke="#0f172a" stroke-width="1.6"/><path d="M 30 30 L 49.92 41.50 A 23 23 0 0 1 30.00 53.00 Z" fill="#eab308" stroke="#0f172a" stroke-width="1.6"/><path d="M 30 30 L 30.00 53.00 A 23 23 0 0 1 10.08 41.50 Z" fill="#92400e" stroke="#0f172a" stroke-width="1.6"/><path d="M 30 30 L 10.08 41.50 A 23 23 0 0 1 10.08 18.50 Z" fill="#16a34a" stroke="#0f172a" stroke-width="1.6"/><path d="M 30 30 L 10.08 18.50 A 23 23 0 0 1 30.00 7.00 Z" fill="#f97316" stroke="#0f172a" stroke-width="1.6"/><circle cx="30" cy="30" r="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3"/></svg>'),
+      width: 1024,
+      height: 720
+    },
+    {
+      id: "naloulii",
+      title: "Naloulii",
+      url: "https://guns.lol/naloulii",
+      icon: XP_ASSETS + "/naloulii.png",
+      newTab: true,
+      width: 1024,
+      height: 720
+    }
+    // Exemples à décommenter / dupliquer :
+    // { id: "mon-jeu",  title: "Mon super jeu", url: "https://exemple.com/jeu/",       icon: "icones/mon-jeu.png", width: 900, height: 640 },
+    // { id: "local",    title: "Jeu local",     url: "jeux/platformer/index.html",      icon: "icones/local.svg",   width: 800, height: 600 }
+  ]
+};
+
+/* ====================================================================
+   Utilitaires
+   ==================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat(9).forEach(c => { if (c != null && c !== false) e.append(c); });
+  return e;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const rnd = n => Math.floor(Math.random() * n);
+
+function normalizeUrl(u) {
+  u = (u || '').trim();
+  if (!u) return '';
+  if (/^(https?:|about:|builtin:)/i.test(u)) return u;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^[a-z0-9.-]+:\d+/i.test(u)) return u; // autre schéma : sera refusé plus loin
+  if (u.startsWith('//')) return 'https:' + u;
+  return 'https://' + u;
+}
+const isHttp = u => /^https?:\/\//i.test(u || '');
+const cssUrl = u => String(u).replace(/["\\\n\r]/g, '');
+
+/* ====================================================================
+   Icônes XP intégrées (SVG) – utilisées si aucune image n'est configurée
+   ==================================================================== */
+const ICONS = {
+  folder: `<svg viewBox="0 0 32 32"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#e8b830"/></linearGradient></defs><path d="M2 8c0-1 .8-2 2-2h8l3 3h13c1 0 2 .8 2 2v14c0 1-.8 2-2 2H4c-1.2 0-2-1-2-2z" fill="#d9a21b"/><path d="M2 12h28v14c0 1-.8 2-2 2H4c-1.2 0-2-1-2-2z" fill="url(#a)" stroke="#b8860b" stroke-width=".8"/></svg>`,
+  folderOpen: `<svg viewBox="0 0 32 32"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#e8b830"/></linearGradient></defs><path d="M2 7c0-1 .8-2 2-2h8l3 3h11c1 0 2 .8 2 2v4H2z" fill="#d9a21b"/><path d="M6 13h25l-4 14H2z" fill="url(#a)" stroke="#b8860b" stroke-width=".8"/></svg>`,
+  myDocs: `<svg viewBox="0 0 32 32"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#e8b830"/></linearGradient></defs><path d="M2 8c0-1 .8-2 2-2h8l3 3h13c1 0 2 .8 2 2v14c0 1-.8 2-2 2H4c-1.2 0-2-1-2-2z" fill="#d9a21b"/><rect x="7" y="8" width="17" height="14" fill="#fff" stroke="#8a8a8a"/><path d="M10 12h11M10 15h11M10 18h7" stroke="#4a6fb5"/><path d="M2 14h28v12c0 1-.8 2-2 2H4c-1.2 0-2-1-2-2z" fill="url(#a)" stroke="#b8860b" stroke-width=".8"/></svg>`,
+  textFile: `<svg viewBox="0 0 32 32"><path d="M6 2h14l7 7v21H6z" fill="#fff" stroke="#7b7b7b"/><path d="M20 2v7h7z" fill="#dcdcdc" stroke="#7b7b7b"/><g stroke="#4a6fb5" stroke-width="1.4"><path d="M10 14h13M10 18h13M10 22h13M10 26h9"/></g></svg>`,
+  computer: `<svg viewBox="0 0 32 32"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6ff"/><stop offset="1" stop-color="#1d63c9"/></linearGradient></defs><rect x="3" y="3" width="26" height="19" rx="2" fill="#d8d4c4" stroke="#7a7767"/><rect x="5.5" y="5.5" width="21" height="14" fill="url(#a)"/><path d="M5.5 15c5-3 9 1 21-3v7.5h-21z" fill="#4aa83c"/><rect x="11" y="23" width="10" height="3" fill="#bdb9a6"/><rect x="7" y="26" width="18" height="3" rx="1" fill="#d8d4c4" stroke="#7a7767" stroke-width=".8"/></svg>`,
+  recycleEmpty: `<svg viewBox="0 0 32 32"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6ebf2"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#aeb8c6"/></linearGradient></defs><path d="M7 9h18l-2 20H9z" fill="url(#a)" stroke="#6b7480"/><path d="M5 6h22v3.5H5z" fill="#d4dae3" stroke="#6b7480"/><path d="M12 11l.7 16M16 11v16M20 11l-.7 16" stroke="#9aa5b3"/><g fill="#2fa03d" stroke="#1d6e28" stroke-width=".5"><path d="M16 14l2.8 4.6h-5.6z"/><path transform="rotate(120 16 20)" d="M16 14l2.8 4.6h-5.6z"/><path transform="rotate(240 16 20)" d="M16 14l2.8 4.6h-5.6z"/></g></svg>`,
+  recycleFull: `<svg viewBox="0 0 32 32"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6ebf2"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#aeb8c6"/></linearGradient></defs><path d="M10 7l3-5 3 3 3-4 4 6z" fill="#fff" stroke="#999"/><path d="M13 4l2 3M19 3l-1 4" stroke="#bbb"/><path d="M7 9h18l-2 20H9z" fill="url(#a)" stroke="#6b7480"/><path d="M5 6h22v3.5H5z" fill="#d4dae3" stroke="#6b7480"/><path d="M12 11l.7 16M16 11v16M20 11l-.7 16" stroke="#9aa5b3"/><g fill="#2fa03d" stroke="#1d6e28" stroke-width=".5"><path d="M16 14l2.8 4.6h-5.6z"/><path transform="rotate(120 16 20)" d="M16 14l2.8 4.6h-5.6z"/><path transform="rotate(240 16 20)" d="M16 14l2.8 4.6h-5.6z"/></g></svg>`,
+  ie: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".6" stop-color="#1a7ae0"/><stop offset="1" stop-color="#0a3fa8"/></radialGradient></defs><circle cx="16" cy="16" r="11" fill="url(#a)"/><text x="16" y="23.5" font-family="Tahoma,Verdana,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">e</text><ellipse cx="16" cy="16" rx="15" ry="5.5" transform="rotate(-30 16 16)" fill="none" stroke="#f7c21b" stroke-width="2.2"/></svg>`,
+  game: `<svg viewBox="0 0 32 32"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b94a3"/><stop offset="1" stop-color="#454c58"/></linearGradient></defs><path d="M6 10h20c3 0 5 3 5.5 8l.5 6c0 2-1.5 3-3 3-2 0-3-1-4-3l-1-2H8l-1 2c-1 2-2 3-4 3-1.5 0-3-1-3-3l.5-6C1 13 3 10 6 10z" fill="url(#a)" stroke="#2b2f36"/><path d="M8 15v6M5 18h6" stroke="#fff" stroke-width="2.4"/><circle cx="22" cy="16.5" r="1.8" fill="#e34b32"/><circle cx="25.5" cy="19.5" r="1.8" fill="#3b93ff"/></svg>`,
+  snake: `<svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="4" fill="#0c1a12" stroke="#2f7d2f" stroke-width="1.5"/><path d="M7 24h12a4 4 0 000-8H12a4 4 0 010-8h9" fill="none" stroke="#5be35b" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="8" r="2.4" fill="#8dff8d"/><circle cx="25" cy="7.2" r=".8" fill="#000"/><circle cx="25" cy="24" r="3" fill="#e34b32"/><path d="M25 21c1-2 2-2 3-2" stroke="#3c9a3c" stroke-width="1.4" fill="none"/></svg>`,
+  notepad: `<svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="25" rx="1.5" fill="#fff" stroke="#6e7d96"/><rect x="5" y="4" width="22" height="6" fill="#3a78e0" stroke="#1f4fa6"/><g stroke="#8aa0c8" stroke-width="1.2"><path d="M9 15h14M9 19h14M9 23h10"/></g><g fill="#c0c0c0" stroke="#666" stroke-width=".6"><circle cx="10" cy="4" r="1.5"/><circle cx="16" cy="4" r="1.5"/><circle cx="22" cy="4" r="1.5"/></g></svg>`,
+  flag: `<svg viewBox="0 0 32 32"><path d="M3 6c4-2 7-2 11 0v9c-4-2-7-2-11 0z" fill="#f25022"/><path d="M16 7c4 2 7 2 12 0v9c-5 2-8 2-12 0z" fill="#7fba00"/><path d="M3 17c4-2 7-2 11 0v9c-4-2-7-2-11 0z" fill="#00a4ef"/><path d="M16 18c4 2 7 2 12 0v9c-5 2-8 2-12 0z" fill="#ffb900"/></svg>`,
+  user: `<svg viewBox="0 0 48 48"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f08a1f"/></linearGradient></defs><rect width="48" height="48" fill="url(#a)"/><circle cx="24" cy="19" r="8" fill="#fff"/><path d="M8 46c0-10 8-15 16-15s16 5 16 15z" fill="#fff"/></svg>`,
+  error: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ff9b8a"/><stop offset=".55" stop-color="#e34b32"/><stop offset="1" stop-color="#a31f0c"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#a)" stroke="#fff" stroke-width="1.5"/><path d="M10.5 10.5l11 11M21.5 10.5l-11 11" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>`,
+  warn: `<svg viewBox="0 0 32 32"><path d="M16 3L30 28H2z" fill="#ffd21f" stroke="#b58900" stroke-width="1.5" stroke-linejoin="round"/><rect x="14.6" y="11" width="2.8" height="9" rx="1.2" fill="#222"/><circle cx="16" cy="23.5" r="1.7" fill="#222"/></svg>`,
+  info: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#9fd0ff"/><stop offset=".55" stop-color="#2a73e8"/><stop offset="1" stop-color="#0a3fa8"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#a)" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="9.5" r="2.2" fill="#fff"/><rect x="14.2" y="13" width="3.6" height="11" rx="1" fill="#fff"/></svg>`,
+  question: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#9fd0ff"/><stop offset=".55" stop-color="#2a73e8"/><stop offset="1" stop-color="#0a3fa8"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#a)" stroke="#fff" stroke-width="1.5"/><text x="16" y="23.5" font-family="Tahoma,Verdana,sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#fff">?</text></svg>`,
+  power: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ff9b8a"/><stop offset=".55" stop-color="#e34b32"/><stop offset="1" stop-color="#a31f0c"/></radialGradient></defs><rect x="2" y="2" width="28" height="28" rx="6" fill="url(#a)" stroke="#fff" stroke-width="1.5"/><path d="M11 9.5a8 8 0 1 0 10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 6v10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  logoff: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffd27a"/><stop offset=".6" stop-color="#f0a020"/><stop offset="1" stop-color="#b86a0a"/></radialGradient></defs><rect x="2" y="2" width="28" height="28" rx="6" fill="url(#a)" stroke="#fff" stroke-width="1.5"/><path d="M8 16h13M17 10l6 6-6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  sleep: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#9fd0ff"/><stop offset=".55" stop-color="#2a73e8"/><stop offset="1" stop-color="#0a3fa8"/></radialGradient></defs><rect x="2" y="2" width="28" height="28" rx="6" fill="url(#a)" stroke="#fff" stroke-width="1.5"/><path d="M19 7a10 10 0 1 0 8 14A8 8 0 0 1 19 7z" fill="#ffe27a"/></svg>`,
+  restart: `<svg viewBox="0 0 32 32"><defs><radialGradient id="a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#9be59b"/><stop offset=".55" stop-color="#3C9A3C"/><stop offset="1" stop-color="#1c6a1c"/></radialGradient></defs><rect x="2" y="2" width="28" height="28" rx="6" fill="url(#a)" stroke="#fff" stroke-width="1.5"/><path d="M22 12a8 8 0 1 0 1.5 6" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M24 6v8h-8z" fill="#fff"/></svg>`,
+  vol: `<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#fff"/><path d="M11 5c1.5 1.5 1.5 4.5 0 6M13 3c3 3 3 7 0 10" stroke="#fff" fill="none" stroke-width="1.2"/></svg>`,
+  volMute: `<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#fff"/><path d="M11 5l4 6M15 5l-4 6" stroke="#ff9b8a" fill="none" stroke-width="1.6"/></svg>`
+};
+let _svgN = 0;
+function svgFor(key) {
+  const raw = ICONS[key] || ICONS.game, n = ++_svgN;
+  return raw.replace(/(id="|url\(#)([A-Za-z0-9_]+)/g, (m, p, id) => p + id + '_' + n);
+}
+/* Petits pictogrammes de barres d'outils */
+const TI = {
+  back: `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#3C9A3C" stroke="#1e6b1e"/><path d="M11.5 5.5L7 10l4.5 4.5M7.5 10H15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  fwd: `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#3C9A3C" stroke="#1e6b1e"/><path d="M8.5 5.5L13 10l-4.5 4.5M12.5 10H5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  up: `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#2b6fd6" stroke="#154a9c"/><path d="M5.5 11.5L10 7l4.5 4.5M10 7.5V15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  refresh: `<svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3" stroke="#3C9A3C" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M16.5 2.5v5.5H11z" fill="#3C9A3C"/></svg>`,
+  home: `<svg viewBox="0 0 20 20"><path d="M2 10l8-7 8 7v8H2z" fill="#f4d35e" stroke="#8a6d00"/><rect x="8" y="12" width="4" height="6" fill="#8b5a2b"/></svg>`,
+  full: `<svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" stroke="#2b5fc7" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tab: `<svg viewBox="0 0 20 20"><rect x="2.5" y="6.5" width="11" height="11" fill="#fff" stroke="#2b5fc7"/><path d="M9 11l7.5-7.5M11 3h6v6" stroke="#2b5fc7" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  star: `<svg viewBox="0 0 20 20"><path d="M10 2l2.5 5.2 5.7.8-4.1 4 1 5.7L10 15l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="#f7c21b" stroke="#a87a00"/></svg>`,
+  go: `<svg viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3" fill="#3C9A3C" stroke="#1e6b1e"/><path d="M5 10h9M10.5 6l4 4-4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+const SV_MIN = '<svg viewBox="0 0 12 12" width="12" height="12"><rect x="2" y="8" width="7" height="2.4" fill="#fff"/></svg>';
+const SV_MAX = '<svg viewBox="0 0 12 12" width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="2" y="2" width="8" height="2.6" fill="#fff"/></svg>';
+const SV_REST = '<svg viewBox="0 0 12 12" width="12" height="12"><rect x="1.8" y="4" width="6" height="6" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M4 4V2h6v6H8" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="1.8" y="4" width="6" height="1.8" fill="#fff"/></svg>';
+const SV_CLOSE = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* Fabrique d'élément-icône : essaie les images configurées dans l'ordre, puis le SVG XP intégré */
+function iconEl(spec, px = 32, cls = 'ico') {
+  const wrap = el('span', { class: cls });
+  if (px) wrap.style.width = wrap.style.height = px + 'px';
+  const srcs = [].concat(spec && spec.src ? spec.src : []).filter(Boolean);
+  const key = (spec && spec.key) || 'game';
+  const fallback = () => { wrap.innerHTML = svgFor(key); };
+  const tryNext = () => {
+    const s = srcs.shift();
+    if (!s) return fallback();
+    const img = new Image();
+    img.alt = ''; img.draggable = false;
+    img.onerror = () => { img.remove(); tryNext(); };
+    img.src = s;
+    wrap.replaceChildren(img);
+  };
+  tryNext();
+  return wrap;
+}
+const cfgI = k => (CONFIG.icons && CONFIG.icons[k]) || '';
+
+/* ====================================================================
+   État persistant (localStorage)
+   ==================================================================== */
+const LS_KEY = 'xp-desktop-v1';
+const defaultState = () => ({ items: [], pos: {}, wallpaper: null, volume: 80, muted: false });
+let S = (() => {
+  try { const s = JSON.parse(lsGet(LS_KEY)); if (s && typeof s === 'object') return Object.assign(defaultState(), s); } catch (e) {}
+  return defaultState();
+})();
+let quotaWarned = false;
+function save() {
+  if (lsSet(LS_KEY, JSON.stringify(S))) return true;
+  if (!quotaWarned) {
+    quotaWarned = true;
+    msgBox('warn', 'Espace de stockage insuffisant', "Impossible d'enregistrer vos modifications dans ce navigateur (stockage local plein ou désactivé). Essayez d'utiliser des images plus petites ou de vider la Corbeille.");
+  }
+  return false;
+}
+
+/* ---------- Éléments du bureau ---------- */
+function sysItems() {
+  return [
+    { id: 'sys-ie', type: 'ie', name: 'Internet Explorer', parent: 'desktop', protected: true },
+    ...CONFIG.games.map(g => ({ id: 'game-' + g.id, type: 'game', name: g.title, url: g.url, icon: g.icon || '', newTab: !!g.newTab, w: g.width, h: g.height, parent: 'desktop', protected: true })),
+    { id: 'sys-trash', type: 'trash', name: 'Corbeille', parent: 'desktop', protected: true }
+  ];
+}
+let SYS = sysItems();
+const allItems = () => SYS.concat(S.items);
+const getItem = id => allItems().find(i => i.id === id);
+const PSEUDO = [
+  { id: 'ps-desktop', type: 'sysfolder', target: 'desktop', name: 'Bureau', pseudo: true },
+  { id: 'ps-trash', type: 'sysfolder', target: 'trash', name: 'Corbeille', pseudo: true }
+];
+const trashCount = () => S.items.filter(i => i.parent === 'trash').length;
+const gameItems = () => allItems().filter(i => i.type === 'game' && i.parent !== 'trash');
+const isBuiltin = it => /^builtin:/.test(it.url || '');
+function folderExists(f) {
+  if (f === 'desktop' || f === 'docs') return true;
+  const it = S.items.find(i => i.id === f && i.type === 'folder');
+  return !!it && it.parent !== 'trash' && folderExists(it.parent);
+}
+function isDesc(f, anc) {
+  let cur = f, n = 0;
+  while (cur && n++ < 50) { if (cur === anc) return true; const it = getItem(cur); cur = it && it.parent; }
+  return false;
+}
+function folderName(f) {
+  return { desktop: 'Bureau', docs: 'Mes documents', computer: 'Poste de travail', trash: 'Corbeille' }[f] || (getItem(f) || {}).name || 'Dossier';
+}
+function folderPath(f) {
+  const parts = []; let cur = f, n = 0;
+  while (cur && n++ < 30) {
+    if (cur === 'computer' || cur === 'trash' || cur === 'desktop' || cur === 'docs') { parts.unshift(folderName(cur)); break; }
+    const it = getItem(cur); if (!it) break; parts.unshift(it.name); cur = it.parent;
+  }
+  return parts.join('\\');
+}
+function itemIconSpec(it) {
+  switch (it.type) {
+    case 'ie': return { src: cfgI('browser'), key: 'ie' };
+    case 'docs': return { src: cfgI('myDocuments'), key: 'myDocs' };
+    case 'trash': return trashCount() ? { src: cfgI('recycleFull'), key: 'recycleFull' } : { src: cfgI('recycleEmpty'), key: 'recycleEmpty' };
+    case 'folder': return { src: cfgI('folder'), key: 'folder' };
+    case 'file': return { src: cfgI('textFile'), key: 'textFile' };
+    case 'game': return { src: [it.icon, cfgI('game')], key: /^builtin:snake/.test(it.url || '') ? 'snake' : 'game' };
+    case 'sysfolder': return folderIconSpec(it.target);
+  }
+  return { key: 'folder' };
+}
+function folderIconSpec(f) {
+  if (f === 'computer') return { src: cfgI('computer'), key: 'computer' };
+  if (f === 'docs') return { src: cfgI('myDocuments'), key: 'myDocs' };
+  if (f === 'trash') return trashCount() ? { src: cfgI('recycleFull'), key: 'recycleFull' } : { src: cfgI('recycleEmpty'), key: 'recycleEmpty' };
+  return { src: cfgI('folder'), key: 'folder' };
+}
+const cmpItems = (a, b) => ((b.type === 'folder') - (a.type === 'folder')) || a.name.localeCompare(b.name, 'fr', { numeric: true });
+function childrenOf(f) {
+  if (f === 'computer') return PSEUDO;
+  return allItems().filter(i => i.parent === f).sort(cmpItems);
+}
+function uniqueName(parent, name, self) {
+  const sib = new Set(allItems().filter(x => x.parent === parent && x.id !== self).map(x => x.name.toLowerCase()));
+  if (!sib.has(name.toLowerCase())) return name;
+  let i = 2, n;
+  do { n = name.replace(/(\.[^.]*)?$/, m => ` (${i})${m}`); i++; } while (sib.has(n.toLowerCase()));
+  return n;
+}
+
+/* ====================================================================
+   Audio (bips du jeu) – respecte le volume de la zone de notification
+   ==================================================================== */
+let AC = null;
+function beep(f, d = .08, type = 'square') {
+  if (S.muted || !S.volume) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.value = .09 * (S.volume / 100);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d);
+  } catch (e) {}
+}
+
+/* ====================================================================
+   Menus contextuels
+   ==================================================================== */
+let ctxEl = null, ctxOwner = null, ctxClosedFor = null;
+function hideCtx() { if (ctxEl) { ctxEl.remove(); ctxEl = null; } ctxOwner = null; }
+function buildMenu(items, cls) {
+  const m = el('div', { class: cls || 'ctx', role: 'menu' });
+  items.forEach(it => {
+    if (it.sep) { m.append(el('hr')); return; }
+    const row = el('div', { class: 'ctx-item' + (it.sub ? ' has-sub' : '') });
+    const b = el('button', { type: 'button', role: 'menuitem', class: it.bold ? 'bold' : '', disabled: !!it.disabled }, (it.checked ? '✓ ' : '') + it.label);
+    row.append(b);
+    if (it.sub) {
+      row.append(buildMenu(it.sub, 'ctx sub'));
+      b.addEventListener('click', e => { e.stopPropagation(); row.classList.toggle('open'); });
+    } else {
+      b.addEventListener('click', () => { hideCtx(); setTimeout(() => it.action && it.action(), 0); });
+    }
+    m.append(row);
+  });
+  return m;
+}
+function showCtx(x, y, items, owner) {
+  hideCtx();
+  ctxEl = buildMenu(items);
+  ctxOwner = owner || null;
+  document.body.append(ctxEl);
+  const r = ctxEl.getBoundingClientRect();
+  const nx = Math.max(2, Math.min(x, innerWidth - r.width - 2));
+  const ny = y + r.height > innerHeight ? Math.max(2, innerHeight - r.height - 2) : y;
+  ctxEl.style.left = nx + 'px'; ctxEl.style.top = ny + 'px';
+  if (nx + r.width + 180 > innerWidth) ctxEl.classList.add('flip');
+  ctxEl.addEventListener('keydown', e => {
+    const bs = [...ctxEl.querySelectorAll(':scope > .ctx-item > button:not(:disabled)')];
+    const i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); (bs[i + 1] || bs[0]).focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); (bs[i - 1] || bs[bs.length - 1]).focus(); }
+  });
+}
+function menubar(menus) {
+  const bar = el('div', { class: 'menubar', role: 'menubar' });
+  menus.forEach(m => {
+    const b = el('button', { type: 'button', 'aria-haspopup': 'true' }, m.label);
+    b.addEventListener('click', () => {
+      if (ctxClosedFor === b) { ctxClosedFor = null; return; }
+      const r = b.getBoundingClientRect();
+      showCtx(r.left, r.bottom, typeof m.items === 'function' ? m.items() : m.items, b);
+      const f = ctxEl && ctxEl.querySelector('button:not(:disabled)'); if (f && b.dataset.kb) f.focus();
+    });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') b.dataset.kb = '1'; });
+    b.addEventListener('pointerdown', () => { delete b.dataset.kb; });
+    bar.append(b);
+  });
+  return bar;
+}
+document.addEventListener('pointerdown', e => {
+  if (ctxEl && !e.target.closest('.ctx')) { ctxClosedFor = ctxOwner && ctxOwner.contains(e.target) ? ctxOwner : null; hideCtx(); }
+  else if (!ctxEl) ctxClosedFor = null;
+  if (!startMenu.hidden && !e.target.closest('#startmenu,#startbtn')) hideStart();
+  if (!volPop.hidden && !e.target.closest('#volpop,#volbtn')) volPop.hidden = true;
+}, true);
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
+
+/* ====================================================================
+   Boîtes de dialogue XP
+   ==================================================================== */
+function makeDrag(handle, get, set, can) {
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    if (can && !can()) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    const p = get(), sx = e.clientX, sy = e.clientY;
+    document.body.classList.add('dragging');
+    const mv = ev => set(p.x + ev.clientX - sx, p.y + ev.clientY - sy);
+    const up = () => {
+      document.body.classList.remove('dragging');
+      handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
+    };
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+  });
+}
+function xpDialog(o) {
+  o = Object.assign({ title: 'Windows XP', icon: 'info', text: '', buttons: [{ label: 'OK', value: true }], fields: null, def: 0, cancel: null, width: 380, validate: null }, o);
+  return new Promise(resolve => {
+    const prevFocus = document.activeElement;
+    const ov = el('div', { class: 'modal' });
+    const dlg = el('div', { class: 'win dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title });
+    dlg.style.width = Math.min(o.width, innerWidth - 12) + 'px';
+    const xb = el('button', { class: 'tb close', type: 'button', 'aria-label': 'Fermer', html: SV_CLOSE });
+    const tb = el('div', { class: 'titlebar' }, el('span', { class: 'ttl' }, o.title), xb);
+    const body = el('div', { class: 'wbody dlgbody' });
+    const row = el('div', { class: 'dlgrow' });
+    if (o.icon) row.append(iconEl({ src: cfgI(o.icon), key: o.icon }, 32));
+    row.append(el('div', { class: 'dlgmsg' }, o.text));
+    body.append(row);
+    const inputs = {};
+    if (o.fields) {
+      const f = el('div', { class: 'dlgfields' });
+      o.fields.forEach(fd => {
+        const id = 'f' + Math.random().toString(36).slice(2);
+        const inp = fd.type === 'file'
+          ? el('input', { type: 'file', id, accept: fd.accept || '' })
+          : el('input', { type: fd.type || 'text', id, value: fd.value || '', placeholder: fd.placeholder || '', autocomplete: 'off', spellcheck: 'false' });
+        inputs[fd.name] = inp;
+        f.append(el('div', { class: 'frow' }, el('label', { for: id }, fd.label), inp));
+      });
+      body.append(f);
+    }
+    const err = el('div', { class: 'dlgerr', role: 'alert' });
+    body.append(err);
+    const btns = el('div', { class: 'dlgbtns' });
+    let defBtn = null;
+    const done = v => {
+      document.removeEventListener('keydown', onKey, true);
+      ov.remove();
+      if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch (e) {}
+      resolve(v);
+    };
+    o.buttons.forEach((b, i) => {
+      const bt = el('button', { type: 'button', class: 'xpbtn' + (i === o.def ? ' def' : '') }, b.label);
+      if (i === o.def) defBtn = bt;
+      bt.addEventListener('click', () => {
+        if (b.submit) {
+          const vals = {};
+          for (const k in inputs) vals[k] = inputs[k].type === 'file' ? (inputs[k].files[0] || null) : inputs[k].value.trim();
+          const e = o.validate && o.validate(vals);
+          if (e) { err.textContent = e; return; }
+          done(vals);
+        } else done(b.value);
+      });
+      btns.append(bt);
+    });
+    body.append(btns);
+    dlg.append(tb, body);
+    ov.append(dlg);
+    xb.addEventListener('click', () => done(o.cancel));
+    function onKey(e) {
+      const mods = document.querySelectorAll('.modal');
+      if (mods[mods.length - 1] !== ov) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(o.cancel); }
+      else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); defBtn && defBtn.click(); }
+      else if (e.key === 'Tab') {
+        const f = [...dlg.querySelectorAll('input,button')]; if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(ov);
+    dlg.style.left = Math.max(4, (innerWidth - dlg.offsetWidth) / 2) + 'px';
+    dlg.style.top = Math.max(4, (innerHeight - dlg.offsetHeight) / 3) + 'px';
+    makeDrag(tb, () => ({ x: dlg.offsetLeft, y: dlg.offsetTop }), (x, y) => { dlg.style.left = Math.max(-dlg.offsetWidth + 60, Math.min(x, innerWidth - 60)) + 'px'; dlg.style.top = Math.max(0, Math.min(y, innerHeight - 30)) + 'px'; });
+    const firstInput = dlg.querySelector('input');
+    (firstInput || defBtn).focus();
+    if (firstInput && firstInput.select) firstInput.select();
+  });
+}
+const msgBox = (icon, title, text) => xpDialog({ title, icon, text });
+const askYN = (text, title = 'Confirmation', icon = 'question') =>
+  xpDialog({ title, icon, text, buttons: [{ label: 'Oui', value: true }, { label: 'Non', value: false }], cancel: false });
+const protectedError = () => msgBox('error', 'Erreur lors de la suppression du fichier ou du dossier', 'Impossible de supprimer cet élément : accès refusé. Cet élément est protégé.');
+async function promptName(title, label, value) {
+  const r = await xpDialog({
+    title, icon: null, text: '', width: 360, fields: [{ name: 'v', label, value }],
+    buttons: [{ label: 'OK', submit: true }, { label: 'Annuler', value: null }], cancel: null,
+    validate: v => !v.v ? 'Veuillez saisir un nom.' : /[\\/:*?"<>|]/.test(v.v) ? 'Un nom ne peut contenir aucun des caractères suivants : \\ / : * ? " < > |' : null
+  });
+  return r ? r.v : null;
+}
+
+/* ====================================================================
+   Gestionnaire de fenêtres
+   ==================================================================== */
+const desk = $('#desktop'), iconLayer = $('#iconlayer'), winLayer = $('#winlayer'), tasksBar = $('#tasks');
+const wins = new Map();
+let zTop = 10, activeWin = null, winSeq = 0;
+
+function applyGeo(w) {
+  const s = w.el.style;
+  if (w.max) { s.left = s.top = '0'; s.width = s.height = '100%'; }
+  else { s.left = w.x + 'px'; s.top = w.y + 'px'; s.width = w.w + 'px'; s.height = w.h + 'px'; }
+}
+function createWindow(o) {
+  const id = o.id || ('w' + (++winSeq));
+  const dw = desk.clientWidth, dh = desk.clientHeight, n = wins.size;
+  const W = Math.max(160, Math.min(o.w || 520, dw - 6)), H = Math.max(100, Math.min(o.h || 400, dh - 6));
+  const w = { id, x: Math.max(0, Math.min(dw - W, 24 + (n % 8) * 28)), y: Math.max(0, Math.min(dh - H, 16 + (n % 8) * 26)), w: W, h: H, max: false, min: false, active: false, opts: o, restore: null };
+  const root = el('div', { class: 'win inactive', role: 'group', 'aria-label': o.title });
+  w.el = root;
+  const bMin = el('button', { class: 'tb', type: 'button', 'aria-label': 'Réduire', html: SV_MIN });
+  const bMax = el('button', { class: 'tb', type: 'button', 'aria-label': 'Agrandir', html: SV_MAX });
+  const bClose = el('button', { class: 'tb close', type: 'button', 'aria-label': 'Fermer', html: SV_CLOSE });
+  const ttl = el('span', { class: 'ttl' }, o.title);
+  const tb = el('div', { class: 'titlebar' }, iconEl(o.icon, 16), ttl, bMin, o.resizable === false ? null : bMax, bClose);
+  w.body = el('div', { class: 'wbody' });
+  root.append(tb, w.body);
+  if (o.resizable !== false) ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].forEach(d => {
+    const h = el('div', { class: 'rz rz-' + d, 'data-dir': d }); bindResize(w, h); root.append(h);
+  });
+  // barre des tâches
+  w.task = el('button', { class: 'task', type: 'button', title: o.title }, iconEl(o.icon, 16), el('span', {}, o.title));
+  w.task.addEventListener('click', () => { if (w.min) showWin(w); else if (activeWin === w) minimizeWin(w); else focusWin(w); });
+  tasksBar.append(w.task);
+  // événements
+  root.addEventListener('pointerdown', () => { if (activeWin !== w) focusWin(w); }, true);
+  bMin.addEventListener('click', () => minimizeWin(w));
+  bMax.addEventListener('click', () => toggleMax(w));
+  bClose.addEventListener('click', () => closeWin(w));
+  tb.addEventListener('dblclick', e => { if (!e.target.closest('.tb')) toggleMax(w); });
+  makeDrag(tb, () => ({ x: w.x, y: w.y }), (x, y) => {
+    w.x = Math.max(-w.w + 90, Math.min(x, desk.clientWidth - 90)); w.y = Math.max(0, Math.min(y, desk.clientHeight - 30)); applyGeo(w);
+  }, () => !w.max);
+  w.setTitle = t => { ttl.textContent = t; w.task.lastChild.textContent = t; w.task.title = t; root.setAttribute('aria-label', t); };
+  w.setMaxIcon = () => { bMax.innerHTML = w.max ? SV_REST : SV_MAX; bMax.setAttribute('aria-label', w.max ? 'Restaurer' : 'Agrandir'); };
+  w.ro = new ResizeObserver(() => {
+    root.classList.toggle('compact', root.offsetWidth < 560);
+    root.classList.toggle('narrow', root.offsetWidth < 480);
+    if (o.onResize) o.onResize(w);
+  });
+  winLayer.append(root);
+  w.ro.observe(root);
+  wins.set(id, w);
+  applyGeo(w);
+  if (o.onBuild) o.onBuild(w);
+  if (dw < 700 && o.resizable !== false) toggleMax(w);
+  focusWin(w);
+  return w;
+}
+function updateActive() {
+  wins.forEach(x => {
+    const a = x === activeWin && !x.min;
+    x.el.classList.toggle('inactive', !a);
+    x.task.classList.toggle('active', a);
+    if (x.active !== a) { x.active = a; if (x.opts.onActive) x.opts.onActive(a); }
+  });
+}
+function topWin() { return [...wins.values()].filter(x => !x.min).sort((a, b) => (+b.el.style.zIndex) - (+a.el.style.zIndex))[0]; }
+function focusWin(w) { activeWin = w; w.el.style.zIndex = ++zTop; updateActive(); }
+function showWin(w) { if (w.min) { w.min = false; w.el.style.display = ''; } focusWin(w); }
+function minimizeWin(w) {
+  w.min = true; w.el.style.display = 'none';
+  if (activeWin === w) { activeWin = null; const nx = topWin(); if (nx) activeWin = nx; }
+  updateActive();
+}
+function setActive(w) { activeWin = w; updateActive(); }
+function toggleMax(w) {
+  if (w.opts.resizable === false) return;
+  if (!w.max) { w.restore = { x: w.x, y: w.y, w: w.w, h: w.h }; w.max = true; w.el.classList.add('max'); }
+  else {
+    w.max = false; w.el.classList.remove('max'); Object.assign(w, w.restore);
+    w.w = Math.min(w.w, desk.clientWidth - 6); w.h = Math.min(w.h, desk.clientHeight - 6);
+    w.x = Math.max(0, Math.min(w.x, desk.clientWidth - w.w)); w.y = Math.max(0, Math.min(w.y, desk.clientHeight - w.h));
+  }
+  w.setMaxIcon(); applyGeo(w);
+}
+async function closeWin(w, force) {
+  if (!force && w.opts.onClose) { const r = await w.opts.onClose(w); if (r === false) return; }
+  if (!wins.has(w.id)) return;
+  if (w.opts.onDispose) w.opts.onDispose(w);
+  w.ro.disconnect(); w.el.remove(); w.task.remove(); wins.delete(w.id);
+  if (activeWin === w) { activeWin = null; const nx = topWin(); if (nx) activeWin = nx; }
+  updateActive();
+}
+function closeAllWindows() { [...wins.values()].forEach(w => closeWin(w, true)); }
+function focusExisting(id) { const w = wins.get(id); if (w) { showWin(w); return true; } return false; }
+function bindResize(w, h) {
+  h.addEventListener('pointerdown', e => {
+    if (w.max) return;
+    e.preventDefault(); e.stopPropagation();
+    h.setPointerCapture(e.pointerId);
+    const dir = h.dataset.dir, s = { x: w.x, y: w.y, w: w.w, h: w.h }, cx = e.clientX, cy = e.clientY;
+    const minW = w.opts.minW || 220, minH = w.opts.minH || 140;
+    document.body.classList.add('dragging');
+    const mv = ev => {
+      const dx = ev.clientX - cx, dy = ev.clientY - cy;
+      let x = s.x, y = s.y, ww = s.w, hh = s.h;
+      if (dir.includes('e')) ww = Math.max(minW, s.w + dx);
+      if (dir.includes('s')) hh = Math.max(minH, s.h + dy);
+      if (dir.includes('w')) { ww = Math.max(minW, s.w - dx); x = s.x + (s.w - ww); }
+      if (dir.includes('n')) { hh = Math.max(minH, s.h - dy); y = s.y + (s.h - hh); }
+      if (y < 0) { hh += y; y = 0; }
+      Object.assign(w, { x, y, w: ww, h: hh }); applyGeo(w);
+    };
+    const up = () => {
+      document.body.classList.remove('dragging');
+      h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+    };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  });
+}
+window.addEventListener('resize', () => {
+  wins.forEach(w => {
+    if (w.max) return;
+    w.w = Math.min(w.w, desk.clientWidth - 6); w.h = Math.min(w.h, desk.clientHeight - 6);
+    w.x = Math.max(0, Math.min(w.x, desk.clientWidth - w.w)); w.y = Math.max(0, Math.min(w.y, desk.clientHeight - w.h)); applyGeo(w);
+  });
+  renderDesktop();
+});
+
+/* Petits constructeurs de barre d'outils */
+function tbtn(svg, label, fn, extra) {
+  const b = el('button', { type: 'button', class: 'tbtn' + (extra ? ' ' + extra : '') }, el('span', { html: svg, style: 'display:flex' }), el('span', { class: 'lbl-opt' }, label));
+  b.addEventListener('click', fn); b.title = label; return b;
+}
+const tsep = () => el('span', { class: 'tsep' });
+
+/* ====================================================================
+   Bureau : icônes, sélection, glisser-déposer
+   ==================================================================== */
+const selection = new Set();
+const CELL_W = 80, CELL_H = 92, PAD = 8;
+const desktopItems = () => allItems().filter(i => i.parent === 'desktop');
+function snapToGrid(x, y) {
+  const maxC = Math.max(0, Math.floor((desk.clientWidth - PAD - CELL_W) / CELL_W));
+  const maxR = Math.max(0, Math.floor((desk.clientHeight - PAD - CELL_H) / CELL_H));
+  const c = Math.max(0, Math.min(maxC, Math.round((x - PAD) / CELL_W)));
+  const r = Math.max(0, Math.min(maxR, Math.round((y - PAD) / CELL_H)));
+  return { x: PAD + c * CELL_W, y: PAD + r * CELL_H };
+}
+function layoutDesktop(items) {
+  const W = desk.clientWidth, H = desk.clientHeight, rows = Math.max(1, Math.floor((H - PAD) / CELL_H));
+  const pos = {}, taken = [];
+  const isTaken = (x, y) => taken.some(t => Math.abs(t.x - x) < CELL_W * .7 && Math.abs(t.y - y) < CELL_H * .7);
+  items.forEach(it => {
+    const p = S.pos[it.id];
+    if (p) {
+      const sp = snapToGrid(p.x, p.y);
+      if (!isTaken(sp.x, sp.y)) { pos[it.id] = sp; taken.push(sp); }
+    }
+  });
+  items.forEach(it => {
+    if (!pos[it.id] && it.type === 'trash') {
+      const sp = snapToGrid(PAD, PAD);
+      if (!isTaken(sp.x, sp.y)) { pos[it.id] = sp; taken.push(sp); }
+    }
+  });
+  items.forEach(it => {
+    if (pos[it.id]) return;
+    for (let k = 0; k < 600; k++) {
+      const c = Math.floor(k / rows), r = k % rows, x = PAD + c * CELL_W, y = PAD + r * CELL_H;
+      if (!isTaken(x, y)) { pos[it.id] = { x, y }; taken.push({ x, y }); break; }
+    }
+    if (!pos[it.id]) pos[it.id] = { x: PAD, y: PAD };
+  });
+  return pos;
+}
+function freeSlot() {
+  const items = desktopItems(), pos = layoutDesktop(items), taken = Object.values(pos);
+  const rows = Math.max(1, Math.floor((desk.clientHeight - PAD) / CELL_H));
+  for (let k = 0; k < 600; k++) {
+    const c = Math.floor(k / rows), r = k % rows, x = PAD + c * CELL_W, y = PAD + r * CELL_H;
+    if (!taken.some(t => Math.abs(t.x - x) < CELL_W * .7 && Math.abs(t.y - y) < CELL_H * .7)) return { x, y };
+  }
+  return { x: PAD, y: PAD };
+}
+function renderDesktop() {
+  const items = desktopItems(), pos = layoutDesktop(items), W = desk.clientWidth, H = desk.clientHeight;
+  iconLayer.replaceChildren(...items.map(it => {
+    const n = makeIcon(it, 'desk'), p = pos[it.id];
+    n.style.left = Math.max(0, Math.min(p.x, W - CELL_W + 8)) + 'px';
+    n.style.top = Math.max(0, Math.min(p.y, H - CELL_H + 14)) + 'px';
+    return n;
+  }));
+  syncSelection();
+}
+function syncSelection() {
+  document.querySelectorAll('.dicon').forEach(n => n.classList.toggle('sel', selection.has(n.dataset.id)));
+}
+function makeIcon(it, ctx) {
+  const tip = it.type === 'game' && it.url && !isBuiltin(it) ? it.url : null;
+  const n = el('div', { class: 'dicon' + (ctx === 'exp' ? ' in-exp' : ''), tabindex: '0', role: 'button', 'data-id': it.id, 'aria-label': it.name, title: tip });
+  if (!it.pseudo && (it.type === 'folder' || it.type === 'trash') && it.parent !== 'trash') n.dataset.drop = '1';
+  n.append(iconEl(itemIconSpec(it), 32), el('span', { class: 'lbl' }, it.name));
+  if (it.pseudo) {
+    const go = () => { const w = [...wins.values()].find(x => x.el === n.closest('.win')); if (w && w.ex) w.ex.go(it.target); };
+    n.addEventListener('dblclick', go);
+    n.addEventListener('pointerup', e => { if (e.pointerType === 'touch') go(); });
+    n.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    n.addEventListener('pointerdown', e => { e.stopPropagation(); selection.clear(); selection.add(it.id); syncSelection(); });
+  } else bindIcon(n, it);
+  return n;
+}
+const selIds = it => selection.has(it.id) ? [...selection] : [it.id];
+function bindIcon(n, it) {
+  n.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.stopPropagation();
+    if (e.ctrlKey || e.metaKey) { if (selection.has(it.id)) selection.delete(it.id); else selection.add(it.id); syncSelection(); return; }
+    if (!selection.has(it.id)) { selection.clear(); selection.add(it.id); syncSelection(); }
+    startPress(e, it);
+  });
+  n.addEventListener('dblclick', () => openItem(it));
+  n.addEventListener('contextmenu', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (!selection.has(it.id)) { selection.clear(); selection.add(it.id); syncSelection(); }
+    showCtx(e.clientX, e.clientY, itemMenu(it));
+  });
+  n.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); openItem(it); }
+    else if (e.key === 'Delete') { e.preventDefault(); cmdDelete(selIds(it)); }
+    else if (e.key === 'F2' && !it.protected) { e.preventDefault(); cmdRename(it); }
+    else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+      e.preventDefault(); const r = n.getBoundingClientRect();
+      selection.clear(); selection.add(it.id); syncSelection(); showCtx(r.left + 20, r.top + 20, itemMenu(it));
+    } else if (e.key === ' ') { e.preventDefault(); selection.clear(); selection.add(it.id); syncSelection(); }
+  });
+}
+function makeGhost(it, count) {
+  const g = el('div', { class: 'ghost' }, iconEl(itemIconSpec(it), 32), count > 1 ? el('b', {}, String(count)) : null);
+  return g;
+}
+function startPress(e, it) {
+  const ids = selection.has(it.id) ? [...selection].filter(id => { const x = getItem(id); return x && x.parent === it.parent; }) : [it.id];
+  const sx = e.clientX, sy = e.clientY;
+  let dragging = false, ghost = null, lpFired = false, hover = null, lp = null;
+  if (e.pointerType === 'touch') lp = setTimeout(() => { lpFired = true; cleanup(); showCtx(sx, sy, itemMenu(it)); }, 550);
+  const mv = ev => {
+    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (!dragging) {
+      if (Math.hypot(dx, dy) < 6) return;
+      dragging = true; clearTimeout(lp);
+      ghost = makeGhost(it, ids.length); document.body.append(ghost); document.body.classList.add('dragging');
+    }
+    ghost.style.left = (ev.clientX + 6) + 'px'; ghost.style.top = (ev.clientY + 6) + 'px';
+    const t = dropTarget(ev.clientX, ev.clientY, ids), nd = t && t.node;
+    if (hover !== nd) { if (hover) hover.classList.remove('drop-hover'); hover = nd || null; if (hover) hover.classList.add('drop-hover'); }
+  };
+  const up = async ev => {
+    cleanup();
+    if (lpFired) return;
+    if (!dragging) { if (e.pointerType === 'touch' && ev.type === 'pointerup') openItem(it); return; }
+    const t = dropTarget(ev.clientX, ev.clientY, ids);
+    if (hover) hover.classList.remove('drop-hover');
+    ghost.remove();
+    if (ev.type === 'pointercancel' || !t) return;
+    await dropItems(ids, t, { dx: ev.clientX - sx, dy: ev.clientY - sy, x: ev.clientX, y: ev.clientY });
+  };
+  function cleanup() {
+    clearTimeout(lp);
+    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    document.body.classList.remove('dragging');
+  }
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+}
+function dropTarget(x, y, ids) {
+  const t = document.elementFromPoint(x, y);
+  if (!t) return null;
+  const ic = t.closest('.dicon[data-drop]');
+  if (ic && !ids.includes(ic.dataset.id)) return { id: ic.dataset.id === 'sys-trash' ? 'trash' : ic.dataset.id, node: ic };
+  const ex = t.closest('[data-folder]');
+  if (ex) return { id: ex.dataset.folder, node: null };
+  if (t.closest('.win,#taskbar,#startmenu,.ctx,.modal')) return null;
+  if (t.closest('#desktop')) return { id: 'desktop', node: null, bg: true };
+  return null;
+}
+async function dropItems(ids, t, pt) {
+  const items = ids.map(getItem).filter(Boolean), dest = t.id;
+  if (dest === 'trash') {
+    if (items.some(i => i.protected)) { await protectedError(); return; }
+    items.forEach(i => { i.prev = i.parent; i.parent = 'trash'; });
+    selection.clear(); commit(); return;
+  }
+  const cur = layoutDesktop(desktopItems()), rect = desk.getBoundingClientRect();
+  let moved = false;
+  for (let k = 0; k < items.length; k++) {
+    const it = items[k];
+    if (it.protected && dest !== 'desktop') { await msgBox('error', 'Déplacement impossible', 'Impossible de déplacer cet élément : il doit rester sur le bureau.'); continue; }
+    if (it.type === 'folder' && (dest === it.id || isDesc(dest, it.id))) continue;
+    if (dest === 'desktop') {
+      if (it.parent === 'desktop') {
+        if (!t.bg) continue;
+        const p = cur[it.id] || { x: 0, y: 0 };
+        S.pos[it.id] = snapToGrid(p.x + pt.dx, p.y + pt.dy);
+      } else {
+        it.parent = 'desktop'; delete it.prev;
+        S.pos[it.id] = t.bg ? snapToGrid(pt.x - rect.left - 30 + k * CELL_W, pt.y - rect.top - 20) : freeSlot();
+      }
+    } else { it.parent = dest; delete it.prev; delete S.pos[it.id]; }
+    moved = true;
+  }
+  if (moved) commit();
+}
+function commit() { save(); renderAll(); }
+function renderAll() {
+  renderDesktop();
+  wins.forEach(w => { if (w.refresh) w.refresh(); });
+}
+
+/* ---------- Rectangle de sélection + menu contextuel du bureau ---------- */
+desk.addEventListener('pointerdown', e => {
+  if (e.target !== desk) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  setActive(null);
+  const r = desk.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (!(e.ctrlKey || e.metaKey)) { selection.clear(); syncSelection(); }
+  let started = false, lp = null;
+  const rect = el('div', { class: 'selrect' });
+  if (e.pointerType === 'touch') lp = setTimeout(() => { cleanup(); showCtx(e.clientX, e.clientY, desktopMenu(sx, sy)); }, 550);
+  const mv = ev => {
+    const x = ev.clientX - r.left, y = ev.clientY - r.top;
+    if (!started) { if (Math.hypot(x - sx, y - sy) < 5) return; started = true; clearTimeout(lp); desk.append(rect); }
+    const l = Math.min(x, sx), t = Math.min(y, sy), w = Math.abs(x - sx), h = Math.abs(y - sy);
+    Object.assign(rect.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
+    const box = { l: l + r.left, t: t + r.top, r: l + w + r.left, b: t + h + r.top };
+    selection.clear();
+    iconLayer.querySelectorAll('.dicon').forEach(n => {
+      const b = n.getBoundingClientRect();
+      if (b.left < box.r && b.right > box.l && b.top < box.b && b.bottom > box.t) selection.add(n.dataset.id);
+    });
+    syncSelection();
+  };
+  const up = () => cleanup();
+  function cleanup() {
+    clearTimeout(lp); rect.remove();
+    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+  }
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+});
+desk.addEventListener('contextmenu', e => {
+  if (e.target !== desk) return;
+  e.preventDefault();
+  const r = desk.getBoundingClientRect();
+  showCtx(e.clientX, e.clientY, desktopMenu(e.clientX - r.left - 30, e.clientY - r.top - 20));
+});
+
+/* ---------- Menus ---------- */
+function newMenu(parent, pt) {
+  return [
+    { label: 'Dossier', action: () => cmdNewFolder(parent, pt) },
+    { label: 'Jeu / raccourci web…', action: () => cmdNewGame(parent, pt) },
+    { label: 'Fichier texte', action: () => cmdNewText(parent, pt) }
+  ];
+}
+function desktopMenu(x, y) {
+  const pt = { x: Math.max(0, x), y: Math.max(0, y) };
+  return [
+    { label: 'Actualiser', action: renderAll },
+    { sep: 1 },
+    { label: 'Nouveau', sub: newMenu('desktop', pt) },
+    { sep: 1 },
+    { label: "Changer le fond d'écran", action: openDisplayProps },
+    { label: 'Réinitialiser le bureau', action: cmdResetDesktop }
+  ];
+}
+function itemMenu(it) {
+  const ids = selIds(it);
+  if (it.parent === 'trash') return [
+    { label: 'Restaurer', bold: true, action: () => restoreItems(ids) }, { sep: 1 },
+    { label: 'Supprimer', action: () => cmdDelete(ids) }
+  ];
+  const m = [{ label: 'Ouvrir', bold: true, action: () => openItem(it) }];
+  if (it.type === 'game' && !isBuiltin(it) && (isHttp(it.url) || it.protected)) m.push({ label: 'Ouvrir dans un nouvel onglet', action: () => window.open(it.url, '_blank', 'noopener') });
+  if (it.type === 'trash') m.push({ label: 'Vider la Corbeille', disabled: !trashCount(), action: cmdEmptyTrash });
+  m.push({ sep: 1 }, { label: 'Renommer', disabled: !!it.protected, action: () => cmdRename(it) }, { label: 'Supprimer', action: () => cmdDelete(ids) });
+  return m;
+}
+
+/* ---------- Commandes (créer / renommer / supprimer…) ---------- */
+function addItem(o, pt) {
+  const it = Object.assign({ id: uid() }, o);
+  it.name = uniqueName(it.parent, it.name);
+  S.items.push(it);
+  if (it.parent === 'desktop') S.pos[it.id] = pt ? { x: Math.max(0, pt.x), y: Math.max(0, pt.y) } : freeSlot();
+  selection.clear(); selection.add(it.id);
+  commit();
+  return it;
+}
+async function cmdNewFolder(parent, pt) {
+  const v = await promptName('Nouveau dossier', 'Nom du dossier :', 'Nouveau dossier');
+  if (v != null) addItem({ type: 'folder', name: v, parent }, pt);
+}
+async function cmdNewText(parent, pt) {
+  let v = await promptName('Nouveau fichier texte', 'Nom du fichier :', 'Nouveau document texte.txt');
+  if (v == null) return;
+  if (!/\.[^.]+$/.test(v)) v += '.txt';
+  addItem({ type: 'file', name: v, parent, content: '' }, pt);
+}
+async function cmdNewGame(parent, pt) {
+  const r = await xpDialog({
+    title: 'Nouveau jeu / raccourci web', icon: 'info', width: 440,
+    text: "Renseignez l'adresse du jeu web à ajouter à votre bureau.",
+    fields: [
+      { name: 'name', label: 'Nom :' },
+      { name: 'url', label: 'Adresse du jeu (URL) :', placeholder: 'https://…' },
+      { name: 'iconUrl', label: "Icône – adresse d'une image (facultatif) :", placeholder: 'https://…/icone.png' },
+      { name: 'iconFile', label: 'ou icône depuis votre ordinateur (.png, .jpg, .svg) :', type: 'file', accept: 'image/png,image/jpeg,image/svg+xml,image/x-icon,image/webp' }
+    ],
+    buttons: [{ label: 'OK', submit: true }, { label: 'Annuler', value: null }], cancel: null,
+    validate: v => !v.name ? 'Veuillez saisir un nom.' : !v.url ? 'Veuillez saisir une adresse.' : !isHttp(normalizeUrl(v.url)) ? 'Adresse non valide : seules les adresses http et https sont autorisées.' : null
+  });
+  if (!r) return;
+  let icon = (r.iconUrl || '').trim();
+  if (r.iconFile) {
+    try { icon = await shrinkImage(r.iconFile, 64, 'image/png'); }
+    catch (e) { await msgBox('warn', 'Icône ignorée', "Le fichier d'icône n'a pas pu être lu. Le jeu sera ajouté avec l'icône par défaut."); icon = ''; }
+  }
+  addItem({ type: 'game', name: r.name, url: normalizeUrl(r.url), icon, w: 640, h: 520, parent }, pt);
+}
+async function cmdRename(it) {
+  if (it.protected) { await msgBox('error', 'Renommer', 'Impossible de renommer cet élément : accès refusé. Cet élément est protégé.'); return; }
+  const v = await promptName('Renommer', 'Nouveau nom :', it.name);
+  if (v != null) { it.name = uniqueName(it.parent, v, it.id); commit(); }
+}
+async function cmdDelete(ids) {
+  const items = ids.map(getItem).filter(Boolean);
+  if (!items.length) return;
+  if (items.some(i => i.protected)) { await protectedError(); return; }
+  if (items.every(i => i.parent === 'trash')) {
+    const ok = await askYN(items.length === 1 ? `Voulez-vous vraiment supprimer définitivement « ${items[0].name} » ?` : `Voulez-vous vraiment supprimer définitivement ces ${items.length} éléments ?`, 'Confirmer la suppression du fichier', 'warn');
+    if (ok) { purge(items); selection.clear(); commit(); }
+    return;
+  }
+  const ok = await askYN(items.length === 1 ? `Êtes-vous sûr de vouloir envoyer « ${items[0].name} » dans la Corbeille ?` : `Êtes-vous sûr de vouloir envoyer ces ${items.length} éléments dans la Corbeille ?`, 'Confirmer la suppression du fichier');
+  if (ok) { items.forEach(i => { if (i.parent !== 'trash') { i.prev = i.parent; i.parent = 'trash'; } }); selection.clear(); commit(); }
+}
+function purge(items) {
+  const kill = new Set();
+  const collect = id => { kill.add(id); S.items.filter(i => i.parent === id).forEach(c => collect(c.id)); };
+  items.forEach(i => collect(i.id));
+  S.items = S.items.filter(i => !kill.has(i.id));
+  kill.forEach(id => delete S.pos[id]);
+}
+function restoreItems(ids) {
+  ids.map(getItem).filter(Boolean).forEach(it => {
+    if (it.parent !== 'trash') return;
+    const p = it.prev && folderExists(it.prev) ? it.prev : 'desktop';
+    it.parent = p; delete it.prev;
+    if (p === 'desktop' && !S.pos[it.id]) S.pos[it.id] = freeSlot();
+  });
+  commit();
+}
+async function cmdEmptyTrash() {
+  const n = trashCount();
+  if (!n) return;
+  if (await askYN(`Voulez-vous vraiment supprimer définitivement ${n === 1 ? 'cet élément' : 'ces ' + n + ' éléments'} de la Corbeille ?`, 'Confirmer la suppression de plusieurs fichiers', 'warn')) {
+    purge(S.items.filter(i => i.parent === 'trash')); commit();
+  }
+}
+async function cmdResetDesktop() {
+  if (!await askYN("Réinitialiser le bureau ?\n\nVos dossiers, fichiers texte et jeux ajoutés seront supprimés, les icônes retrouveront leur place d'origine et le fond d'écran par défaut sera rétabli.", 'Réinitialiser le bureau', 'warn')) return;
+  closeAllWindows();
+  const v = S.volume, m = S.muted;
+  S = defaultState(); S.volume = v; S.muted = m;
+  selection.clear(); save(); applyWallpaper(); renderAll();
+}
+function restoreAllTrash() { restoreItems(S.items.filter(i => i.parent === 'trash').map(i => i.id)); }
+
+/* ====================================================================
+   Ouverture des éléments
+   ==================================================================== */
+function openItem(it) {
+  hideCtx();
+  if (it.parent === 'trash') {
+    msgBox('error', it.name, `Impossible d'ouvrir « ${it.name} » : cet élément se trouve dans la Corbeille.\n\nRestaurez-le d'abord pour pouvoir l'ouvrir.`);
+    return;
+  }
+  switch (it.type) {
+    case 'ie': openIE(); break;
+    case 'docs': openExplorer('docs'); break;
+    case 'trash': openExplorer('trash'); break;
+    case 'folder': {
+      const w = [...wins.values()].find(x => x.ex && x.ex.cur === it.id);
+      if (w) showWin(w); else openExplorer(it.id);
+      break;
+    }
+    case 'file': openNotepad(it); break;
+    case 'game': openGame(it); break;
+  }
+}
+
+/* ====================================================================
+   Explorateur Windows XP
+   ==================================================================== */
+function openExplorer(folder) {
+  const ex = { cur: folder, hist: [folder], i: 0 };
+  const w = createWindow({
+    title: folderName(folder), icon: folderIconSpec(folder), w: 640, h: 430, minW: 260, minH: 180,
+    onActive: a => { if (a) w.refresh && 0; }
+  });
+  w.ex = ex;
+  const side = el('div', { class: 'exp-side' });
+  const main = el('div', { class: 'exp-main' });
+  const status = el('span', { class: 'grow' });
+  const addr = el('div', { class: 'addrfield' });
+  const bBack = tbtn(TI.back, 'Précédent', () => { if (ex.i > 0) { ex.i--; ex.go(ex.hist[ex.i], false); } });
+  const bFwd = tbtn(TI.fwd, 'Suivant', () => { if (ex.i < ex.hist.length - 1) { ex.i++; ex.go(ex.hist[ex.i], false); } });
+  const bUp = tbtn(TI.up, 'Dossier parent', () => { const p = parentOf(ex.cur); if (p) ex.go(p); });
+  const canNew = () => !['computer', 'trash'].includes(ex.cur);
+  w.body.append(
+    menubar([
+      { label: 'Fichier', items: () => [
+        { label: 'Nouveau dossier', disabled: !canNew(), action: () => cmdNewFolder(ex.cur) },
+        { label: 'Nouveau fichier texte', disabled: !canNew(), action: () => cmdNewText(ex.cur) },
+        { label: 'Nouveau jeu / raccourci web…', disabled: !canNew(), action: () => cmdNewGame(ex.cur) },
+        { sep: 1 }, { label: 'Fermer', action: () => closeWin(w) }] },
+      { label: 'Affichage', items: [{ label: 'Actualiser', action: renderAll }] },
+      { label: 'Atteindre', items: [
+        { label: 'Bureau', action: () => ex.go('desktop') }, { label: 'Mes documents', action: () => ex.go('docs') },
+        { label: 'Poste de travail', action: () => ex.go('computer') }, { label: 'Corbeille', action: () => ex.go('trash') }] },
+      { label: '?', items: [{ label: "À propos de l'Explorateur", action: () => msgBox('info', 'Explorateur Windows', "Explorateur Windows XP – version « jeux web ».\nGlissez-déposez vos éléments entre les dossiers, le bureau et la Corbeille.") }] }
+    ]),
+    el('div', { class: 'toolbar' }, bBack, bFwd, bUp),
+    el('div', { class: 'addrrow' }, el('span', {}, 'Adresse'), addr),
+    el('div', { class: 'exp' }, side, main),
+    el('div', { class: 'statusbar' }, status)
+  );
+  function parentOf(f) {
+    if (f === 'computer') return null;
+    if (['desktop', 'docs', 'trash'].includes(f)) return 'computer';
+    const it = getItem(f); return it ? (it.parent === 'trash' ? 'trash' : it.parent) : 'desktop';
+  }
+  ex.go = (f, push = true) => {
+    if (push) { ex.hist = ex.hist.slice(0, ex.i + 1); ex.hist.push(f); ex.i = ex.hist.length - 1; }
+    ex.cur = f; selection.clear(); w.refresh();
+  };
+  const sbLink = (icon, label, fn, dis) => { const b = el('button', { type: 'button', class: 'sp-link', disabled: !!dis }, iconEl(icon, 16), label); b.addEventListener('click', fn); return b; };
+  w.refresh = () => {
+    if (!['computer', 'desktop', 'docs', 'trash'].includes(ex.cur) && !folderExists(ex.cur)) { ex.cur = 'desktop'; }
+    const f = ex.cur, inTrash = f === 'trash';
+    w.setTitle(folderName(f));
+    addr.replaceChildren(iconEl(folderIconSpec(f), 16), folderPath(f));
+    bBack.disabled = ex.i <= 0; bFwd.disabled = ex.i >= ex.hist.length - 1; bUp.disabled = !parentOf(f);
+    const items = childrenOf(f);
+    main.replaceChildren(...items.map(it => makeIcon(it, 'exp')));
+    if (f === 'computer') main.removeAttribute('data-folder'); else main.dataset.folder = f;
+    status.textContent = `${items.length} objet(s)`;
+    syncSelection();
+    const boxes = [];
+    if (inTrash) boxes.push(el('div', { class: 'sp-box' }, el('div', { class: 'sp-h' }, 'Tâches de la Corbeille'), el('div', { class: 'sp-b' },
+      sbLink({ src: cfgI('recycleEmpty'), key: 'recycleEmpty' }, 'Vider la Corbeille', cmdEmptyTrash, !trashCount()),
+      sbLink({ src: cfgI('folderOpen'), key: 'folderOpen' }, 'Restaurer tous les éléments', restoreAllTrash, !trashCount()))));
+    else if (f !== 'computer') boxes.push(el('div', { class: 'sp-box' }, el('div', { class: 'sp-h' }, 'Gestion des fichiers'), el('div', { class: 'sp-b' },
+      sbLink({ src: cfgI('folder'), key: 'folder' }, 'Créer un dossier', () => cmdNewFolder(f)),
+      sbLink({ src: cfgI('textFile'), key: 'textFile' }, 'Créer un fichier texte', () => cmdNewText(f)),
+      sbLink({ src: cfgI('game'), key: 'game' }, 'Ajouter un jeu web', () => cmdNewGame(f)))));
+    boxes.push(el('div', { class: 'sp-box' }, el('div', { class: 'sp-h' }, 'Autres emplacements'), el('div', { class: 'sp-b' },
+      sbLink(folderIconSpec('desktop'), 'Bureau', () => ex.go('desktop')),
+      sbLink(folderIconSpec('computer'), 'Poste de travail', () => ex.go('computer')),
+      sbLink(folderIconSpec('trash'), 'Corbeille', () => ex.go('trash')))));
+    side.replaceChildren(...boxes);
+  };
+  main.addEventListener('pointerdown', e => { if (e.target === main) { selection.clear(); syncSelection(); } });
+  main.addEventListener('contextmenu', e => {
+    if (e.target !== main) return;
+    e.preventDefault();
+    const f = ex.cur;
+    if (f === 'trash') showCtx(e.clientX, e.clientY, [{ label: 'Vider la Corbeille', disabled: !trashCount(), action: cmdEmptyTrash }, { label: 'Restaurer tous les éléments', disabled: !trashCount(), action: restoreAllTrash }]);
+    else if (f === 'computer') showCtx(e.clientX, e.clientY, [{ label: 'Actualiser', action: renderAll }]);
+    else showCtx(e.clientX, e.clientY, [{ label: 'Actualiser', action: renderAll }, { sep: 1 }, { label: 'Nouveau', sub: newMenu(f, f === 'desktop' ? { x: 40, y: 40 } : null) }]);
+  });
+  // un dossier ouvert depuis l'explorateur navigue dans la même fenêtre
+  main.addEventListener('dblclick', e => {
+    const n = e.target.closest('.dicon'); if (!n) return;
+    const it = getItem(n.dataset.id); if (it && it.type === 'folder' && it.parent !== 'trash') { e.stopPropagation(); ex.go(it.id); }
+  }, true);
+  w.refresh();
+  return w;
+}
+
+/* ====================================================================
+   Bloc-notes XP
+   ==================================================================== */
+function openNotepad(item) {
+  const wid = item ? 'np-' + item.id : null;
+  if (wid && focusExisting(wid)) return;
+  let cur = item || null, dirty = false;
+  const ta = el('textarea', { class: 'np', spellcheck: 'false', 'aria-label': 'Contenu du fichier texte' });
+  ta.value = item ? (item.content || '') : '';
+  const titleOf = () => (dirty ? '*' : '') + (cur ? cur.name : 'Sans titre') + ' - Bloc-notes';
+  const w = createWindow({
+    id: wid || undefined, title: titleOf(), icon: { src: item ? cfgI('textFile') : cfgI('notepad'), key: item ? 'textFile' : 'notepad' }, w: 560, h: 420, minW: 240, minH: 160,
+    onClose: async () => {
+      if (!dirty) return true;
+      const r = await xpDialog({ title: 'Bloc-notes', icon: 'warn', text: `Le texte du fichier « ${cur ? cur.name : 'Sans titre'} » a été modifié.\n\nVoulez-vous enregistrer les modifications ?`,
+        buttons: [{ label: 'Oui', value: 'y' }, { label: 'Non', value: 'n' }, { label: 'Annuler', value: 'c' }], cancel: 'c' });
+      if (r === 'c') return false;
+      if (r === 'y') { const ok = await doSave(); if (!ok) return false; }
+      return true;
+    }
+  });
+  const upTitle = () => w.setTitle(titleOf());
+  async function doSave(as) {
+    if (!cur || as) {
+      const v = await promptName('Enregistrer sous', 'Nom du fichier :', cur ? cur.name : 'Sans titre.txt');
+      if (v == null) return false;
+      const name = /\.[^.]+$/.test(v) ? v : v + '.txt';
+      if (cur && as) { cur = addItem({ type: 'file', name, parent: cur.parent === 'trash' ? 'docs' : cur.parent, content: ta.value }); }
+      else cur = addItem({ type: 'file', name, parent: 'docs', content: ta.value });
+    } else { cur.content = ta.value; save(); }
+    dirty = false; upTitle(); renderAll(); return true;
+  }
+  let wrap = true;
+  w.body.append(
+    menubar([
+      { label: 'Fichier', items: [
+        { label: 'Enregistrer', action: () => doSave() }, { label: 'Enregistrer sous…', action: () => doSave(true) },
+        { sep: 1 }, { label: 'Quitter', action: () => closeWin(w) }] },
+      { label: 'Edition', items: [
+        { label: 'Tout sélectionner', action: () => { ta.focus(); ta.select(); } },
+        { label: 'Heure/Date', action: () => { ta.setRangeText(new Date().toLocaleString('fr-FR'), ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); ta.focus(); } }] },
+      { label: 'Format', items: () => [{ label: 'Retour automatique à la ligne', checked: wrap, action: () => { wrap = !wrap; ta.wrap = wrap ? 'soft' : 'off'; ta.style.overflow = wrap ? '' : 'auto'; } }] },
+      { label: '?', items: [{ label: 'À propos du Bloc-notes', action: () => msgBox('info', 'À propos du Bloc-notes', 'Bloc-notes – éditeur de texte simple.\nVos fichiers sont enregistrés dans ce navigateur.') }] }
+    ]),
+    ta
+  );
+  ta.addEventListener('input', () => { if (!dirty) { dirty = true; upTitle(); } });
+  ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); doSave(); } });
+  w.refresh = () => { if (cur && S.items.includes(cur)) upTitle(); };
+  setTimeout(() => ta.focus(), 30);
+  return w;
+}
+
+/* ====================================================================
+   Jeu intégré : SERPENT XP (arcade rétro revisité)
+   ==================================================================== */
+function mountSnake(root, w) {
+  const N = 20, C = 22, SZ = N * C, KEY = 'xp-snake-best';
+  let best = +(lsGet(KEY) || 0);
+  const sS = el('b'), sL = el('b'), sB = el('b');
+  const hud = el('div', { class: 'snk-hud' }, el('span', {}, 'Score : ', sS), el('span', {}, 'Niveau : ', sL), el('span', {}, 'Record : ', sB));
+  const stage = el('div', { class: 'snk-stage' });
+  const cv = el('canvas', { class: 'snk-cv', width: SZ, height: SZ, tabindex: '0', role: 'img', 'aria-label': 'Zone de jeu du Serpent XP. Flèches ou Z Q S D pour diriger, espace pour mettre en pause.' });
+  stage.append(cv);
+  const pad = el('div', { class: 'snk-pad' });
+  [['up', '▲'], ['left', '◀'], ['right', '▶'], ['down', '▼']].forEach(([d, g]) => {
+    const b = el('button', { type: 'button', 'aria-label': { up: 'Haut', down: 'Bas', left: 'Gauche', right: 'Droite' }[d], style: `grid-area:${d}` }, g);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); turn(d); });
+    pad.append(b);
+  });
+  root.append(hud, stage, pad);
+  const ctx = cv.getContext('2d');
+  const DIRS = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+  let snake, dir, queue, apple, star, walls, score, level, eaten, tick, state, loop, starT, wrap = true, flash = 0;
+
+  const at = (a, x, y) => a.some(s => s.x === x && s.y === y);
+  const free = (x, y) => !at(snake, x, y) && !at(walls, x, y) && !(apple && apple.x === x && apple.y === y) && !(star && star.x === x && star.y === y);
+  function rndFree(minDist) {
+    for (let i = 0; i < 500; i++) {
+      const x = rnd(N), y = rnd(N);
+      if (free(x, y) && (!minDist || Math.abs(x - snake[0].x) + Math.abs(y - snake[0].y) >= minDist)) return { x, y };
+    }
+    return null;
+  }
+  function hudUpdate() { sS.textContent = score; sL.textContent = level; sB.textContent = best; }
+  function reset() {
+    clearTimeout(loop); clearTimeout(starT);
+    snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+    dir = DIRS.right; queue = []; walls = []; apple = null; star = null;
+    apple = rndFree(); score = 0; level = 1; eaten = 0; tick = 150; state = 'ready';
+    hudUpdate(); draw();
+  }
+  function start() { state = 'run'; schedule(); draw(); }
+  function schedule() { clearTimeout(loop); loop = setTimeout(step, tick); }
+  function pause() { if (state === 'run') { state = 'pause'; clearTimeout(loop); draw(); } }
+  function resume() { if (state === 'pause') { state = 'run'; schedule(); draw(); } }
+  function action() {
+    if (state === 'ready') start(); else if (state === 'run') pause(); else if (state === 'pause') resume();
+    else if (state === 'over') { reset(); start(); }
+  }
+  function turn(name) {
+    const d = DIRS[name], last = queue.length ? queue[queue.length - 1] : dir;
+    if ((d.x === -last.x && d.y === -last.y) || (d.x === last.x && d.y === last.y)) return;
+    if (queue.length < 3) queue.push(d);
+    if (state === 'ready') start(); else if (state === 'pause') resume();
+  }
+  function spawnStar() {
+    star = rndFree(); clearTimeout(starT);
+    if (star) starT = setTimeout(() => { star = null; if (state !== 'over') draw(); }, 7000);
+  }
+  function addWalls() {
+    const k = Math.min(2 + Math.floor(level / 2), 4);
+    for (let i = 0; i < k; i++) { const p = rndFree(5); if (p) walls.push(p); }
+  }
+  function over() {
+    state = 'over'; clearTimeout(loop); clearTimeout(starT); star = null;
+    if (score > best) { best = score; lsSet(KEY, String(best)); }
+    hudUpdate(); beep(300, .15, 'sawtooth'); setTimeout(() => beep(200, .2, 'sawtooth'), 150); setTimeout(() => beep(120, .3, 'sawtooth'), 330);
+    draw();
+  }
+  function step() {
+    if (state !== 'run') return;
+    if (!w.active) { pause(); return; }
+    if (queue.length) dir = queue.shift();
+    let nx = snake[0].x + dir.x, ny = snake[0].y + dir.y;
+    if (wrap) { nx = (nx + N) % N; ny = (ny + N) % N; }
+    else if (nx < 0 || ny < 0 || nx >= N || ny >= N) return over();
+    const eat = apple && nx === apple.x && ny === apple.y;
+    const body = eat ? snake : snake.slice(0, -1);
+    if (at(body, nx, ny) || at(walls, nx, ny)) return over();
+    snake.unshift({ x: nx, y: ny });
+    if (eat) {
+      score += 10 * level; eaten++; beep(660, .07);
+      if (eaten % 5 === 0) { level++; tick = Math.max(65, tick - 12); beep(880, .12); setTimeout(() => beep(1320, .15), 110); addWalls(); }
+      apple = rndFree();
+      if (eaten % 3 === 0 && !star) spawnStar();
+    } else snake.pop();
+    if (star && nx === star.x && ny === star.y) { score += 50; tick = Math.min(170, tick + 20); star = null; clearTimeout(starT); beep(1040, .18, 'triangle'); }
+    hudUpdate(); draw(); schedule();
+  }
+  function rr(x, y, wd, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + wd, y, x + wd, y + h, r); ctx.arcTo(x + wd, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + wd, y, r); ctx.closePath();
+  }
+  function drawStar(cx, cy, R, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); }
+    ctx.closePath();
+  }
+  function text(t, y, size, color) {
+    ctx.font = `bold ${size}px Tahoma, Verdana, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(t, SZ / 2 + 2, y + 2); ctx.fillStyle = color; ctx.fillText(t, SZ / 2, y);
+  }
+  function draw() {
+    ctx.fillStyle = '#0b1c12'; ctx.fillRect(0, 0, SZ, SZ);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 2 === 0) { ctx.fillStyle = '#0e2418'; ctx.fillRect(x * C, y * C, C, C); }
+    if (!wrap) { ctx.strokeStyle = '#e34b32'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, SZ - 3, SZ - 3); }
+    walls.forEach(p => {
+      const x = p.x * C, y = p.y * C;
+      ctx.fillStyle = '#7b7b86'; ctx.fillRect(x + 1, y + 1, C - 2, C - 2);
+      ctx.fillStyle = '#c4c4d0'; ctx.fillRect(x + 1, y + 1, C - 2, 3); ctx.fillRect(x + 1, y + 1, 3, C - 2);
+      ctx.fillStyle = '#4a4a55'; ctx.fillRect(x + 1, y + C - 4, C - 2, 3); ctx.fillRect(x + C - 4, y + 1, 3, C - 2);
+    });
+    if (apple) {
+      const cx = apple.x * C + C / 2, cy = apple.y * C + C / 2 + 1;
+      const g = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, C * .42); g.addColorStop(0, '#ff9b8a'); g.addColorStop(.5, '#e34b32'); g.addColorStop(1, '#8c1f0d');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, C * .38, 0, 7); ctx.fill();
+      ctx.fillStyle = '#3C9A3C'; ctx.beginPath(); ctx.ellipse(cx + 3, cy - C * .4, 4, 2, -.6, 0, 7); ctx.fill();
+    }
+    if (star) {
+      const cx = star.x * C + C / 2, cy = star.y * C + C / 2;
+      drawStar(cx, cy, C * .5, C * .22); ctx.fillStyle = '#ffd21f'; ctx.fill(); ctx.strokeStyle = '#b58900'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    for (let i = snake.length - 1; i >= 0; i--) {
+      const s = snake[i], t = snake.length > 1 ? i / (snake.length - 1) : 0;
+      const g = Math.round(235 - t * 100), r = Math.round(120 - t * 70);
+      ctx.fillStyle = i === 0 ? '#9dff7a' : `rgb(${r},${g},${Math.round(60 - t * 20)})`;
+      rr(s.x * C + 1, s.y * C + 1, C - 2, C - 2, i === 0 ? 8 : 6); ctx.fill();
+      if (i === 0) {
+        const cx = s.x * C + C / 2, cy = s.y * C + C / 2, px = -dir.y * 4, py = dir.x * 4, fx = dir.x * 3, fy = dir.y * 3;
+        ctx.fillStyle = '#fff'; [[1], [-1]].forEach(([k]) => { ctx.beginPath(); ctx.arc(cx + fx + px * k, cy + fy + py * k, 2.6, 0, 7); ctx.fill(); });
+        ctx.fillStyle = '#000'; [[1], [-1]].forEach(([k]) => { ctx.beginPath(); ctx.arc(cx + fx * 1.4 + px * k, cy + fy * 1.4 + py * k, 1.2, 0, 7); ctx.fill(); });
+      }
+    }
+    if (state !== 'run') {
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, SZ, SZ);
+      if (state === 'ready') { text('SERPENT XP', SZ / 2 - 14, 34, '#8dff8d'); text('Flèches / ZQSD ou balayage pour jouer', SZ / 2 + 22, 15, '#fff'); text('Étoile = bonus +50 · Murs à chaque niveau', SZ / 2 + 46, 13, '#ffd21f'); }
+      else if (state === 'pause') { text('PAUSE', SZ / 2, 36, '#fff'); text('Espace ou toucher pour reprendre', SZ / 2 + 30, 14, '#cfe0ff'); }
+      else { text('PERDU !', SZ / 2 - 20, 38, '#ff7b66'); text('Score : ' + score + (score >= best && score > 0 ? '  ★ Record !' : ''), SZ / 2 + 16, 18, '#fff'); text('Espace ou toucher pour rejouer', SZ / 2 + 46, 14, '#cfe0ff'); }
+    }
+  }
+  const KM = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', z: 'up', w: 'up', s: 'down', q: 'left', a: 'left', d: 'right' };
+  function onKey(e) {
+    if (!w.active || document.querySelector('.modal') || e.target.closest('input,textarea')) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (KM[k]) { e.preventDefault(); turn(KM[k]); }
+    else if (k === ' ' || k === 'p' || k === 'Enter') { e.preventDefault(); action(); }
+  }
+  document.addEventListener('keydown', onKey);
+  let px0 = 0, py0 = 0;
+  cv.addEventListener('pointerdown', e => { px0 = e.clientX; py0 = e.clientY; cv.focus(); });
+  cv.addEventListener('pointerup', e => {
+    const dx = e.clientX - px0, dy = e.clientY - py0;
+    if (Math.hypot(dx, dy) < 18) { if (state !== 'run') action(); else if (e.pointerType === 'mouse') pause(); return; }
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+  const ro = new ResizeObserver(() => { const s = Math.floor(Math.min(stage.clientWidth - 12, stage.clientHeight - 12)); if (s > 40) cv.style.width = cv.style.height = s + 'px'; });
+  ro.observe(stage);
+  w.opts.onActive = a => { if (!a) pause(); };
+  reset();
+  return {
+    restart: () => { reset(); },
+    pause, resume, action,
+    isWrap: () => wrap,
+    toggleWrap: () => { wrap = !wrap; reset(); },
+    state: () => state,
+    destroy: () => { document.removeEventListener('keydown', onKey); clearTimeout(loop); clearTimeout(starT); ro.disconnect(); }
+  };
+}
+
+/* ====================================================================
+   Fenêtre de jeu (jeu intégré ou iframe vers un lien externe)
+   ==================================================================== */
+function openGame(it) {
+  const wid = 'game-' + it.id;
+  if (focusExisting(wid)) return;
+  const builtin = isBuiltin(it);
+  const url = it.url || '';
+  const okUrl = builtin || (it.protected ? !/^\s*(javascript|data|vbscript):/i.test(url) && !!url : isHttp(url));
+  if (!okUrl) { msgBox('error', it.name, "Impossible d'ouvrir ce jeu : l'adresse n'est pas valide ou n'est pas autorisée."); return; }
+  if (!builtin && it.newTab) { window.open(url, '_blank', 'noopener'); return; }
+  const w = createWindow({
+    id: wid, title: it.name, icon: itemIconSpec(it), w: it.w || 640, h: it.h || 520, minW: 280, minH: 280,
+    onDispose: () => { if (w.game && w.game.destroy) w.game.destroy(); }
+  });
+  const stage = el('div', { class: 'gstage' });
+  let frame = null, loaded = false, bar = null, timer = null;
+  const fullscreen = () => {
+    const f = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    if (f && document.fullscreenEnabled !== false) { try { const p = f.call(stage); if (p && p.catch) p.catch(() => { if (!w.max) toggleMax(w); }); return; } catch (e) {} }
+    if (!w.max) toggleMax(w);
+  };
+  const reload = () => {
+    if (builtin) { w.game.restart(); stage.querySelector('canvas') && stage.querySelector('canvas').focus(); return; }
+    loaded = false; if (bar) { bar.remove(); bar = null; }
+    frame.src = 'about:blank'; setTimeout(() => { frame.src = url; watch(); }, 30);
+  };
+  const newTab = () => window.open(url, '_blank', 'noopener');
+  function watch() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (loaded || bar) return;
+      bar = el('div', { class: 'infobar', role: 'status' }, el('span', {}, "Le jeu met du temps à s'afficher. Certains sites refusent d'être affichés dans une fenêtre."),
+        el('button', { type: 'button', class: 'xpbtn', style: 'min-width:0' }, 'Ouvrir dans un nouvel onglet'), el('button', { type: 'button', 'aria-label': 'Masquer' }, '✕'));
+      bar.children[1].onclick = newTab; bar.children[2].onclick = () => { bar.remove(); bar = null; };
+      stage.prepend(bar);
+    }, 7000);
+  }
+  const toolbar = el('div', { class: 'toolbar' }, tbtn(TI.refresh, builtin ? 'Nouvelle partie' : 'Recharger', reload), tbtn(TI.full, 'Plein écran', fullscreen), builtin ? null : tbtn(TI.tab, 'Nouvel onglet', newTab));
+  const menus = [
+    { label: 'Jeu', items: () => {
+      const m = [{ label: builtin ? 'Nouvelle partie' : 'Recharger', action: reload }];
+      if (builtin) {
+        m.push({ label: 'Pause / Reprendre', action: () => w.game.action() });
+        m.push({ label: 'Bords traversables', checked: w.game.isWrap(), action: () => w.game.toggleWrap() });
+      } else m.push({ label: 'Ouvrir dans un nouvel onglet', action: newTab });
+      m.push({ label: 'Plein écran', action: fullscreen }, { sep: 1 }, { label: 'Fermer', action: () => closeWin(w) });
+      return m;
+    } },
+    { label: '?', items: [{ label: 'À propos', action: () => msgBox('info', it.name, builtin ? 'Serpent XP – mini-jeu d\'arcade rétro inclus dans cette plateforme.\nMangez les pommes, attrapez les étoiles, évitez les murs !' : `${it.name}\n${url}`) }] }
+  ];
+  w.body.append(menubar(menus), toolbar, stage, el('div', { class: 'statusbar' }, el('span', { class: 'grow' }, builtin ? 'Jeu intégré' : url)));
+  if (builtin) w.game = mountSnake(stage, w);
+  else {
+    frame = el('iframe', { title: it.name, allow: 'fullscreen; autoplay; gamepad; clipboard-write; accelerometer; gyroscope', allowfullscreen: '', referrerpolicy: 'no-referrer-when-downgrade' });
+    frame.addEventListener('load', () => { if (frame.getAttribute('src') !== 'about:blank') { loaded = true; clearTimeout(timer); if (bar) { bar.remove(); bar = null; } } });
+    frame.src = url;
+    stage.append(frame, el('div', { class: 'shield' }));
+    watch();
+  }
+  const prevDispose = w.opts.onDispose;
+  w.opts.onDispose = ww => { clearTimeout(timer); prevDispose && prevDispose(ww); };
+}
+
+/* ====================================================================
+   Navigateur Internet Explorer 6
+   ==================================================================== */
+function ieHomeHTML() {
+  const cards = gameItems().map(g => {
+    const sp = itemIconSpec(g), src = [].concat(sp.src).filter(Boolean)[0];
+    const icon = src ? `<img src="${esc(src)}" alt="" onerror="this.style.display='none'">` : svgFor(sp.key);
+    return `<a class="card" href="#" data-game="${esc(g.id)}"><span class="ci">${icon}</span><span><b>${esc(g.name)}</b><small>${isBuiltin(g) ? 'Jeu intégré' : esc((g.url || '').replace(/^https?:\/\//, '').slice(0, 40))}</small></span></a>`;
+  }).join('') || '<p>Aucun jeu pour le moment. Faites un clic droit sur le bureau pour en ajouter.</p>';
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+body{margin:0;font:13px Tahoma,Verdana,sans-serif;background:#fff;color:#222}
+header{padding:22px 26px;color:#fff;background:linear-gradient(135deg,#0054E3,#3B93FF)}
+header h1{margin:0;font:italic bold 26px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px 2px rgba(0,0,0,.4)}
+header p{margin:4px 0 0;opacity:.9}
+main{padding:20px 26px}h2{font-size:15px;color:#0054E3;border-bottom:2px solid #f08a1f;padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #b9c9ee;border-radius:5px;background:linear-gradient(#fff,#eaf1fd);color:#0b2a7a;text-decoration:none}
+.card:hover{border-color:#f08a1f;background:#fff7e3}.card small{display:block;color:#666;font-size:11px}
+.ci{width:36px;height:36px;flex:none}.ci img,.ci svg{width:100%;height:100%;object-fit:contain}
+.tip{margin-top:18px;padding:10px 12px;background:#ffffe1;border:1px solid #aca899;font-size:12px}
+</style></head><body><header><h1>Bienvenue sur Internet Explorer</h1><p>Votre portail de jeux web</p></header>
+<main><h2>Mes jeux</h2><div class="grid">${cards}</div>
+<div class="tip">💡 Tapez une adresse dans la barre ci-dessus pour naviguer. Si un site refuse de s'afficher ici, utilisez « Ouvrir dans un nouvel onglet ».</div></main>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('[data-game]');if(a){e.preventDefault();parent.postMessage({xpGame:a.dataset.game},'*');}});<\/script></body></html>`;
+}
+function openIE(startUrl) {
+  const w = createWindow({ title: 'Page de démarrage - Microsoft Internet Explorer', icon: { src: cfgI('browser'), key: 'ie' }, w: 820, h: 560, minW: 300, minH: 260 });
+  const ie = { hist: [], i: -1, cur: '', barDismissed: false };
+  const frame = el('iframe', { title: 'Page web', allow: 'fullscreen; autoplay; gamepad; clipboard-write', allowfullscreen: '', referrerpolicy: 'no-referrer-when-downgrade' });
+  const input = el('input', { type: 'text', 'aria-label': "Adresse", autocomplete: 'off', spellcheck: 'false', placeholder: 'Tapez une adresse web…' });
+  const status = el('span', { class: 'grow' }, 'Terminé');
+  const throb = el('div', { class: 'throb', title: 'Internet Explorer' }, iconEl({ src: cfgI('browser'), key: 'ie' }, 24));
+  let bar = null, barTimer = null;
+  const bBack = tbtn(TI.back, 'Précédent', () => { if (ie.i > 0) { ie.i--; load(ie.hist[ie.i]); } });
+  const bFwd = tbtn(TI.fwd, 'Suivant', () => { if (ie.i < ie.hist.length - 1) { ie.i++; load(ie.hist[ie.i]); } });
+  const bRef = tbtn(TI.refresh, 'Actualiser', () => reloadCur());
+  const bHome = tbtn(TI.home, 'Accueil', () => nav(CONFIG.browserHome || 'about:home'));
+  const bTab = tbtn(TI.tab, 'Nouvel onglet', () => { if (isHttp(ie.cur)) window.open(ie.cur, '_blank', 'noopener'); }, 'tab');
+  const favMenu = () => gameItems().map(g => ({ label: g.name, action: () => openFav(g) }));
+  const bFav = tbtn(TI.star, 'Favoris', () => { const r = bFav.getBoundingClientRect(); showCtx(r.left, r.bottom, favMenu().length ? favMenu() : [{ label: '(Vide)', disabled: true }], bFav); });
+  const links = el('div', { class: 'ie-links' }, el('span', { style: 'color:#555;margin-right:4px' }, 'Liens'));
+  function buildLinks() {
+    [...links.querySelectorAll('button')].forEach(b => b.remove());
+    gameItems().forEach(g => { const b = tbtn('<span></span>', g.name, () => openFav(g)); b.firstChild.replaceChildren(iconEl(itemIconSpec(g), 16)); b.firstChild.firstChild && 0; b.querySelector('.lbl-opt').classList.remove('lbl-opt'); links.append(b); });
+  }
+  function openFav(g) { if (isBuiltin(g)) openGame(g); else nav(g.url); }
+  function setStatus(busy) { throb.classList.toggle('busy', busy); status.textContent = busy ? 'Ouverture de la page…' : 'Terminé'; }
+  function updBtns() { bBack.disabled = ie.i <= 0; bFwd.disabled = ie.i >= ie.hist.length - 1; bTab.disabled = !isHttp(ie.cur); }
+  function showBar(on) {
+    if (bar) { bar.remove(); bar = null; }
+    if (!on || ie.barDismissed) return;
+    bar = el('div', { class: 'infobar', role: 'status' }, el('span', {}, "Certains sites refusent de s'afficher dans une fenêtre. Si la page reste vide, ouvrez-la dans un nouvel onglet."),
+      el('button', { type: 'button', class: 'xpbtn', style: 'min-width:0' }, 'Ouvrir dans un nouvel onglet'), el('button', { type: 'button', 'aria-label': 'Masquer la barre' }, '✕'));
+    bar.children[1].onclick = () => window.open(ie.cur, '_blank', 'noopener');
+    bar.children[2].onclick = () => { ie.barDismissed = true; showBar(false); };
+    view.prepend(bar);
+  }
+  function load(u) {
+    ie.cur = u; input.value = u; setStatus(true); updBtns();
+    if (u === 'about:home') { frame.removeAttribute('src'); frame.srcdoc = ieHomeHTML(); showBar(false); w.setTitle('Page de démarrage - Microsoft Internet Explorer'); }
+    else { frame.removeAttribute('srcdoc'); frame.src = u; showBar(true); try { w.setTitle(new URL(u).hostname + ' - Microsoft Internet Explorer'); } catch (e) {} }
+  }
+  function reloadCur() {
+    if (!ie.cur) return;
+    if (ie.cur === 'about:home') { load('about:home'); return; }
+    setStatus(true);
+    try { frame.contentWindow.location.replace(ie.cur); } catch (e) { frame.src = ie.cur; }
+  }
+  function nav(raw, push = true) {
+    let u = (raw || '').trim();
+    if (!u) return;
+    if (u !== 'about:home') {
+      if (/\s/.test(u) || !/[.:\/]/.test(u)) u = 'https://duckduckgo.com/?q=' + encodeURIComponent(u);
+      else u = normalizeUrl(u);
+      if (!isHttp(u)) { msgBox('error', 'Internet Explorer', "Impossible d'afficher cette adresse : seuls les protocoles http et https sont autorisés."); input.value = ie.cur; return; }
+    }
+    if (push) { ie.hist = ie.hist.slice(0, ie.i + 1); ie.hist.push(u); ie.i = ie.hist.length - 1; }
+    load(u);
+  }
+  frame.addEventListener('load', () => setStatus(false));
+  ie.nav = nav; ie.frame = frame; w.ie = ie;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') nav(input.value); });
+  input.addEventListener('focus', () => input.select());
+  const goBtn = el('button', { type: 'button', class: 'tbtn', title: 'Atteindre', html: TI.go }); goBtn.addEventListener('click', () => nav(input.value));
+  const view = el('div', { class: 'ie-view' }, frame, el('div', { class: 'shield' }));
+  const mb = menubar([
+    { label: 'Fichier', items: [{ label: 'Nouvelle fenêtre', action: () => openIE() }, { label: 'Ouvrir dans un nouvel onglet', action: () => isHttp(ie.cur) && window.open(ie.cur, '_blank', 'noopener') }, { sep: 1 }, { label: 'Fermer', action: () => closeWin(w) }] },
+    { label: 'Edition', items: [{ label: "Sélectionner l'adresse", action: () => { input.focus(); input.select(); } }] },
+    { label: 'Affichage', items: [{ label: 'Actualiser', action: reloadCur }, { label: 'Page de démarrage', action: () => nav(CONFIG.browserHome || 'about:home') }] },
+    { label: 'Favoris', items: () => favMenu().length ? favMenu() : [{ label: '(Vide)', disabled: true }] },
+    { label: 'Outils', items: [{ label: "Propriétés d'affichage…", action: openDisplayProps }] },
+    { label: '?', items: [{ label: "À propos d'Internet Explorer", action: () => msgBox('info', 'À propos d\'Internet Explorer', "Internet Explorer 6 – version « jeux web ».\nLes pages s'affichent dans un cadre intégré.") }] }
+  ]);
+  const mbRow = el('div', { style: 'display:flex;flex:none;align-items:center;border-bottom:1px solid #d6d0bb;background:#ece9d8' }, mb, throb);
+  mb.style.flex = '1'; mb.style.borderBottom = '0';
+  w.body.append(mbRow, el('div', { class: 'toolbar' }, bBack, bFwd, tsep(), bRef, bHome, tsep(), bFav, bTab),
+    el('div', { class: 'ie-addr' }, el('span', {}, 'Adresse'), input, goBtn), links, view,
+    el('div', { class: 'statusbar' }, status, el('span', {}, '🌐 Internet')));
+  w.refresh = () => buildLinks();
+  buildLinks();
+  nav(startUrl || CONFIG.browserHome || 'about:home');
+  return w;
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  for (const w of wins.values()) {
+    if (w.ie && w.ie.frame.contentWindow === e.source) {
+      if (typeof d.xpGame === 'string') { const g = getItem(d.xpGame); if (g && g.type === 'game') { if (isBuiltin(g)) openGame(g); else w.ie.nav(g.url); } }
+      else if (typeof d.xpNav === 'string') w.ie.nav(d.xpNav);
+    }
+  }
+});
+
+/* ====================================================================
+   Fond d'écran + Propriétés d'affichage
+   ==================================================================== */
+const BLISS = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c5fd1"/><stop offset=".45" stop-color="#4c93ee"/><stop offset=".72" stop-color="#9fcdfa"/><stop offset="1" stop-color="#d7ecff"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf45"/><stop offset=".5" stop-color="#4f9a1f"/><stop offset="1" stop-color="#2a6a10"/></linearGradient><linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fae2c"/><stop offset="1" stop-color="#1f5a0c"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="14"/></filter><filter id="b2"><feGaussianBlur stdDeviation="30"/></filter></defs><rect width="1600" height="900" fill="url(#s)"/><g fill="#fff" filter="url(#b)" opacity=".9"><ellipse cx="360" cy="230" rx="170" ry="34"/><ellipse cx="470" cy="262" rx="220" ry="30"/><ellipse cx="1150" cy="170" rx="210" ry="32"/><ellipse cx="1290" cy="206" rx="190" ry="26"/></g><g fill="#fff" filter="url(#b2)" opacity=".7"><ellipse cx="800" cy="380" rx="420" ry="40"/><ellipse cx="260" cy="440" rx="260" ry="26"/></g><path d="M0 560C250 470 520 470 800 540C1100 610 1350 520 1600 470L1600 900L0 900Z" fill="url(#h)"/><path d="M0 700C300 600 700 640 1000 720C1250 780 1450 740 1600 700L1600 900L0 900Z" fill="url(#h2)"/></svg>`);
+const xpWallUrl = (file, mode = 'fill') => `url("${cssUrl(XP_WALL + '/' + file)}") ${MODES[mode][1]} #3a6ea5`;
+const WALLS = {
+  bliss: { label: 'Bliss (Windows XP)', file: 'Bliss.bmp', css: m => xpWallUrl('Bliss.bmp', m) },
+  winxp: { label: 'Windows XP', file: 'Windows XP.jpg', css: m => xpWallUrl('Windows XP.jpg', m) },
+  ascent: { label: 'Ascension (Ascent)', file: 'Ascent.jpg', css: m => xpWallUrl('Ascent.jpg', m) },
+  autumn: { label: 'Automne (Autumn)', file: 'Autumn.jpg', css: m => xpWallUrl('Autumn.jpg', m) },
+  azul: { label: 'Azul', file: 'Azul.jpg', css: m => xpWallUrl('Azul.jpg', m) },
+  crystal: { label: 'Cristal (Crystal)', file: 'Crystal.jpg', css: m => xpWallUrl('Crystal.jpg', m) },
+  follow: { label: 'Suivre (Follow)', file: 'Follow.jpg', css: m => xpWallUrl('Follow.jpg', m) },
+  friend: { label: 'Ami (Friend)', file: 'Friend.jpg', css: m => xpWallUrl('Friend.jpg', m) },
+  home: { label: 'Maison (Home)', file: 'Home.jpg', css: m => xpWallUrl('Home.jpg', m) },
+  moon: { label: 'Fleur de lune', file: 'Moon flower.jpg', css: m => xpWallUrl('Moon flower.jpg', m) },
+  peace: { label: 'Paix (Peace)', file: 'Peace.jpg', css: m => xpWallUrl('Peace.jpg', m) },
+  power: { label: 'Puissance (Power)', file: 'Power.jpg', css: m => xpWallUrl('Power.jpg', m) },
+  purple: { label: 'Fleur pourpre', file: 'Purple flower.jpg', css: m => xpWallUrl('Purple flower.jpg', m) },
+  radiance: { label: 'Éclat (Radiance)', file: 'Radiance.jpg', css: m => xpWallUrl('Radiance.jpg', m) },
+  redmoon: { label: 'Désert lune rouge', file: 'Red moon desert.jpg', css: m => xpWallUrl('Red moon desert.jpg', m) },
+  ripple: { label: 'Ondulation (Ripple)', file: 'Ripple.jpg', css: m => xpWallUrl('Ripple.jpg', m) },
+  stonehenge: { label: 'Stonehenge', file: 'Stonehenge.jpg', css: m => xpWallUrl('Stonehenge.jpg', m) },
+  tulips: { label: 'Tulipes (Tulips)', file: 'Tulips.jpg', css: m => xpWallUrl('Tulips.jpg', m) },
+  vortec: { label: 'Espace Vortec', file: 'Vortec space.jpg', css: m => xpWallUrl('Vortec space.jpg', m) },
+  wind: { label: 'Vent (Wind)', file: 'Wind.jpg', css: m => xpWallUrl('Wind.jpg', m) },
+  none: { label: '(Aucun)', css: () => '#004e98' }
+};
+const MODES = { fill: ['Remplir', 'center/cover no-repeat'], stretch: ['Étirer', '0 0/100% 100% no-repeat'], tile: ['Mosaïque', '0 0/auto repeat'], center: ['Centrer', 'center/auto no-repeat'] };
+function wallCss(wp) {
+  if (wp && WALLS[wp.kind]) return WALLS[wp.kind].css(wp.mode || 'fill');
+  if (wp && wp.kind === 'url' && wp.value) return `url("${cssUrl(wp.value)}") ${MODES[wp.mode || 'fill'][1]} #3a6ea5`;
+  if (wp && wp.kind === 'site' && CONFIG.wallpaper) return `url("${cssUrl(CONFIG.wallpaper)}") ${MODES[wp.mode || 'fill'][1]} #3a6ea5`;
+  return null;
+}
+function applyWallpaper() {
+  let bg = wallCss(S.wallpaper);
+  if (!bg && CONFIG.wallpaper) {
+    bg = `url("${cssUrl(CONFIG.wallpaper)}") center/cover no-repeat #3a6ea5`;
+    const im = new Image(); im.onerror = () => { desk.style.background = `url("${BLISS}") center/cover no-repeat #3a6ea5`; }; im.src = CONFIG.wallpaper;
+  }
+  desk.style.background = bg || WALLS.bliss.css('fill');
+}
+function readFile(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function shrinkImage(file, max, type, q) {
+  if (!/^image\//.test(file.type || '') && !/\.(png|jpe?g|svg|ico|webp)$/i.test(file.name || '')) throw new Error('type');
+  const src = await readFile(file);
+  try {
+    const im = await loadImg(src);
+    const w0 = im.naturalWidth || max, h0 = im.naturalHeight || max, k = Math.min(1, max / Math.max(w0, h0));
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w0 * k)); cv.height = Math.max(1, Math.round(h0 * k));
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    return cv.toDataURL(type, q);
+  } catch (e) { if (src.length < 300000) return src; throw e; }
+}
+function openDisplayProps() {
+  if (focusExisting('display')) return;
+  const w = createWindow({ id: 'display', title: "Propriétés d'affichage", icon: { src: cfgI('computer'), key: 'computer' }, w: 410, h: 520, minW: 360, minH: 440, resizable: false });
+  let sel = S.wallpaper ? Object.assign({}, S.wallpaper) : { kind: CONFIG.wallpaper ? 'site' : 'bliss', mode: 'fill' };
+  if (!sel.mode) sel.mode = 'fill';
+  const prev = el('div'), list = el('select', { size: '7', 'aria-label': "Arrière-plan" });
+  const urlIn = el('input', { type: 'text', placeholder: 'https://…/image.jpg', 'aria-label': "Adresse d'une image" });
+  const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml', hidden: '' });
+  const modeSel = el('select', { 'aria-label': 'Position' }, ...Object.entries(MODES).map(([k, v]) => el('option', { value: k }, v[0])));
+  function opts() {
+    const o = Object.entries(WALLS).map(([k, v]) => [k, v.label]);
+    if (CONFIG.wallpaper) o.splice(1, 0, ['site', 'Image du site']);
+    if (sel.kind === 'url') o.push(['url', 'Image personnalisée']);
+    return o;
+  }
+  function paint() {
+    list.replaceChildren(...opts().map(([k, l]) => el('option', { value: k, selected: k === sel.kind }, l)));
+    list.value = sel.kind; modeSel.value = sel.mode || 'fill';
+    prev.style.background = wallCss(sel) || WALLS.bliss.css();
+  }
+  list.addEventListener('change', () => { sel = { kind: list.value, mode: sel.mode, value: sel.kind === 'url' ? sel.value : undefined }; if (list.value === 'url') sel.value = S.wallpaper && S.wallpaper.value; paint(); });
+  modeSel.addEventListener('change', () => { sel.mode = modeSel.value; paint(); });
+  const useUrl = () => { const v = urlIn.value.trim(); if (v) { sel = { kind: 'url', value: normalizeUrl(v), mode: sel.mode }; if (!isHttp(sel.value)) { sel = { kind: 'bliss', mode: 'fill' }; msgBox('error', "Propriétés d'affichage", 'Adresse non valide : http ou https uniquement.'); } paint(); } };
+  urlIn.addEventListener('keydown', e => { if (e.key === 'Enter') useUrl(); });
+  urlIn.addEventListener('change', useUrl);
+  const browse = el('button', { type: 'button', class: 'xpbtn' }, 'Parcourir…');
+  browse.addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const f = file.files[0]; if (!f) return;
+    try { sel = { kind: 'url', value: await shrinkImage(f, 1920, 'image/jpeg', .82), mode: sel.mode }; paint(); }
+    catch (e) { msgBox('error', "Propriétés d'affichage", "Ce fichier n'a pas pu être utilisé comme image d'arrière-plan."); }
+  });
+  const apply = () => { S.wallpaper = Object.assign({}, sel); save(); applyWallpaper(); };
+  const ok = el('button', { type: 'button', class: 'xpbtn def' }, 'OK'), cancel = el('button', { type: 'button', class: 'xpbtn' }, 'Annuler'), app = el('button', { type: 'button', class: 'xpbtn' }, 'Appliquer');
+  ok.onclick = () => { apply(); closeWin(w); }; cancel.onclick = () => closeWin(w); app.onclick = apply;
+  w.body.append(
+    el('div', { class: 'dp' },
+      el('div', { class: 'dp-tabs' }, el('span', {}, 'Bureau')),
+      el('div', { class: 'dp-page' },
+        el('div', { class: 'dp-mon' }, prev),
+        el('label', {}, 'Arrière-plan :'), list,
+        el('div', { class: 'frow-h' }, urlIn, browse, file),
+        el('label', {}, 'Position :'), modeSel)),
+    el('div', { class: 'dp-btns' }, ok, cancel, app)
+  );
+  paint();
+}
+
+/* ====================================================================
+   Menu Démarrer, barre des tâches, zone de notification
+   ==================================================================== */
+const startMenu = $('#startmenu'), startBtn = $('#startbtn'), volPop = $('#volpop');
+function hideStart() { startMenu.hidden = true; startBtn.classList.remove('on'); startBtn.setAttribute('aria-expanded', 'false'); }
+function buildStart() {
+  const run = fn => () => { hideStart(); setTimeout(fn, 0); };
+  const item = (spec, title, sub, fn, bold) => {
+    const b = el('button', { type: 'button', class: 'sm-item', role: 'menuitem' }, iconEl(spec, 26), el('span', {}, bold ? el('b', {}, title) : title, sub ? el('small', {}, sub) : null));
+    b.addEventListener('click', run(fn)); return b;
+  };
+  const games = gameItems();
+  const all = el('div', { hidden: '' },
+    item({ src: cfgI('notepad'), key: 'notepad' }, 'Bloc-notes', null, () => openNotepad()),
+    item({ src: cfgI('browser'), key: 'ie' }, 'Internet Explorer', null, () => openIE()),
+    item(folderIconSpec('desktop'), 'Explorateur Windows', null, () => openExplorer('desktop')),
+    ...games.map(g => item(itemIconSpec(g), g.name, null, () => openItem(g))));
+  const allBtn = el('button', { type: 'button', class: 'sm-item sm-all', 'aria-expanded': 'false' }, 'Tous les programmes', el('i', {}, '▶'));
+  allBtn.addEventListener('click', e => { e.stopPropagation(); all.hidden = !all.hidden; allBtn.setAttribute('aria-expanded', String(!all.hidden)); allBtn.querySelector('i').textContent = all.hidden ? '▶' : '▼'; });
+  const left = el('div', { class: 'sm-left' },
+    item({ src: cfgI('browser'), key: 'ie' }, 'Internet', 'Internet Explorer', () => openIE(), true),
+    item({ src: cfgI('notepad'), key: 'notepad' }, 'Bloc-notes', 'Éditeur de texte', () => openNotepad(), true),
+    el('div', { class: 'sm-sep' }), games.length ? el('div', { class: 'sm-sub' }, 'Mes jeux') : null,
+    ...games.slice(0, 7).map(g => item(itemIconSpec(g), g.name, null, () => openItem(g))),
+    allBtn, all);
+  const right = el('div', { class: 'sm-right' },
+    item(folderIconSpec('computer'), 'Poste de travail', null, () => openExplorer('computer'), true),
+    item(folderIconSpec('trash'), 'Corbeille', null, () => openExplorer('trash'), true),
+    el('div', { class: 'sm-sep' }),
+    item(folderIconSpec('computer'), 'Panneau de configuration', "Propriétés d'affichage", openDisplayProps),
+    item({ src: cfgI('question'), key: 'question' }, 'Aide et support', null, () => msgBox('info', 'Aide et support',
+      "Bienvenue sur ma plateforme de jeux web !\n\n• Double-cliquez (ou touchez) une icône pour jouer.\n• Clic droit (ou appui long) : créer un dossier, un fichier texte ou ajouter votre propre jeu.\n• Glissez les éléments que vous créez dans la Corbeille pour les supprimer.\n• Les icônes d'origine sont protégées.")));
+  const foot = el('div', { class: 'sm-foot' });
+  const f1 = el('button', { type: 'button' }, iconEl({ src: cfgI('logoff'), key: 'logoff' }, 24), 'Fermer la session');
+  const f2 = el('button', { type: 'button' }, iconEl({ src: cfgI('power'), key: 'power' }, 24), "Arrêter l'ordinateur");
+  f1.onclick = run(logoff); f2.onclick = run(openShutdownDialog);
+  foot.append(f1, f2);
+  startMenu.replaceChildren(
+    el('div', { class: 'sm-head' }, el('div', { class: 'sm-av' }, iconEl({ src: cfgI('user'), key: 'user' }, 0)), el('span', {}, CONFIG.userName)),
+    el('div', { class: 'sm-cols' }, left, right), foot);
+}
+function toggleStart() {
+  if (!startMenu.hidden) { hideStart(); return; }
+  hideCtx(); buildStart(); startMenu.hidden = false; startBtn.classList.add('on'); startBtn.setAttribute('aria-expanded', 'true');
+  const f = startMenu.querySelector('.sm-item'); if (f && startMenu.dataset.kb) f.focus();
+}
+startBtn.addEventListener('click', toggleStart);
+startBtn.addEventListener('keydown', e => { startMenu.dataset.kb = (e.key === 'Enter' || e.key === ' ') ? '1' : ''; });
+startBtn.addEventListener('pointerdown', () => { startMenu.dataset.kb = ''; });
+
+/* Volume + horloge */
+const volBtn = $('#volbtn'), volRange = $('#volrange'), volMute = $('#volmute'), clockEl = $('#clock');
+function paintVol() { volBtn.innerHTML = svgFor(S.muted || !S.volume ? 'volMute' : 'vol'); volRange.value = S.volume; volMute.checked = S.muted; }
+volBtn.addEventListener('click', () => { volPop.hidden = !volPop.hidden; });
+volRange.addEventListener('input', () => { S.volume = +volRange.value; paintVol(); save(); beep(660, .05); });
+volMute.addEventListener('change', () => { S.muted = volMute.checked; paintVol(); save(); });
+function updateClock() {
+  const d = new Date();
+  clockEl.textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  clockEl.title = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+clockEl.addEventListener('click', () => { const d = new Date(); msgBox('info', 'Propriétés de Date et heure', d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '\n' + d.toLocaleTimeString('fr-FR')); });
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (ctxEl) hideCtx(); else if (!startMenu.hidden) { hideStart(); startBtn.focus(); } else if (!volPop.hidden) volPop.hidden = true; }
+});
+
+/* ====================================================================
+   Démarrage (boot), session, extinction
+   ==================================================================== */
+const bootEl = $('#boot'), welcomeEl = $('#welcome'), offEl = $('#offscreen'), vidEl = $('#vidlayer'), dimEl = $('#dim'), sdlg = $('#sdlg');
+let bootTimers = [];
+const later = (fn, ms) => { bootTimers.push(setTimeout(fn, ms)); };
+function clearBoot() { bootTimers.forEach(clearTimeout); bootTimers = []; }
+function startBoot() {
+  clearBoot(); hideStart(); hideCtx();
+  offEl.hidden = true; welcomeEl.hidden = true; welcomeEl.classList.remove('fade');
+  bootEl.innerHTML = `<div class="b-inner"><div class="b-logo"><span class="b-ms">Microsoft<sup>®</sup></span><div class="b-win"><span class="ico" id="bflag"></span><span>Windows<sup>xp</sup></span></div></div><div class="pb" role="progressbar" aria-label="Chargement de Windows"><div class="blocks"><i></i><i></i><i></i></div></div></div><div class="b-foot"><span>Copyright © Microsoft Corporation</span><span class="m">Microsoft</span></div>`;
+  $('#bflag').append(iconEl({ src: cfgI('start'), key: 'flag' }, 50));
+  bootEl.hidden = false;
+  later(() => showWelcome('Bienvenue', 1300), reduceMotion ? 900 : 2800);
+}
+function showWelcome(txt, dur) {
+  bootEl.hidden = true; welcomeEl.hidden = false; welcomeEl.classList.remove('fade');
+  $('#wtxt').textContent = txt;
+  later(finishBoot, reduceMotion ? Math.min(dur, 700) : dur);
+}
+function finishBoot() {
+  clearBoot(); bootEl.hidden = true;
+  if (!welcomeEl.hidden) { if (reduceMotion) welcomeEl.hidden = true; else { welcomeEl.classList.add('fade'); setTimeout(() => { welcomeEl.hidden = true; welcomeEl.classList.remove('fade'); }, 420); } }
+  renderAll(); updateClock();
+}
+function logoff() {
+  closeAllWindows(); selection.clear(); hideCtx();
+  welcomeEl.hidden = false; welcomeEl.classList.remove('fade'); $('#wtxt').textContent = 'Fermeture de la session…';
+  later(() => showWelcome('Bienvenue', 1200), reduceMotion ? 400 : 1100);
+}
+
+/* ---------- Boîte « Arrêter l'ordinateur » ---------- */
+function buildShutdown() {
+  $('#sdflag').append(iconEl({ src: cfgI('start'), key: 'flag' }, 30));
+  const opt = (key, label, fn) => { const b = el('button', { type: 'button', class: 'sd-opt' }, iconEl({ src: cfgI(key), key }, 44), label); b.addEventListener('click', fn); return b; };
+  $('#sdmid').append(opt('sleep', 'Mettre en veille', () => { closeShutdownDialog(); showOff('sleep'); }), opt('power', 'Arrêter', startShutdown), opt('restart', 'Redémarrer', () => { closeShutdownDialog(); restartPC(); }));
+  $('#sdcancel').addEventListener('click', closeShutdownDialog);
+  sdlg.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeShutdownDialog(); }
+    else if (e.key === 'Tab') { const f = [...sdlg.querySelectorAll('button')], i = f.indexOf(document.activeElement); e.preventDefault(); (f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]).focus(); }
+  });
+}
+function openShutdownDialog() {
+  hideStart(); hideCtx();
+  dimEl.hidden = false; sdlg.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => dimEl.classList.add('on')));
+  sdlg.querySelectorAll('.sd-opt')[1].focus();
+}
+function closeShutdownDialog() {
+  sdlg.hidden = true; dimEl.classList.remove('on');
+  setTimeout(() => { if (!dimEl.classList.contains('on')) dimEl.hidden = true; }, reduceMotion ? 0 : 1000);
+}
+function showOff(mode) {
+  hideStart(); hideCtx();
+  offEl.hidden = false;
+  if (mode === 'sleep') {
+    offEl.innerHTML = '<div class="pw"><div style="font-size:18px">Mode veille</div><div>Touchez l\'écran ou appuyez sur une touche pour réveiller l\'ordinateur.</div></div>';
+    const wake = () => { offEl.hidden = true; document.removeEventListener('keydown', wake, true); offEl.removeEventListener('pointerdown', wake); };
+    setTimeout(() => { document.addEventListener('keydown', wake, true); offEl.addEventListener('pointerdown', wake); }, 400);
+  } else {
+    offEl.innerHTML = '';
+    const b = el('button', { type: 'button', class: 'relance' }, iconEl({ src: cfgI('power'), key: 'power' }, 28), 'Rallumer le PC');
+    b.addEventListener('click', restartPC);
+    offEl.append(el('div', { class: 'pw' }, b, el('div', { style: 'font-size:11px;opacity:.7' }, "L'ordinateur est éteint.")));
+    b.focus();
+  }
+}
+function restartPC() {
+  closeAllWindows(); selection.clear();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  showOffBlack(); setTimeout(startBoot, reduceMotion ? 100 : 700);
+}
+function showOffBlack() { offEl.hidden = false; offEl.innerHTML = ''; }
+
+/* ---------- Vidéo d'extinction plein écran ---------- */
+let vidFs = false;
+function startShutdown() {
+  closeShutdownDialog(); hideStart();
+  vidEl.hidden = false; vidEl.replaceChildren();
+  const url = CONFIG.shutdownVideoUrl;
+  const back = el('button', { type: 'button', class: 'vid-back' }, 'Rallumer le PC');
+  back.addEventListener('click', endVideo);
+  try { const f = vidEl.requestFullscreen || vidEl.webkitRequestFullscreen; if (f) { const p = f.call(vidEl); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+  if (url) {
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (ytMatch) {
+      const iframe = el('iframe', {
+        src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1`,
+        allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+        allowfullscreen: '',
+        style: 'position:absolute;inset:0;width:100vw;height:100vh;border:0;background:#000'
+      });
+      vidEl.append(iframe, back);
+    } else {
+      const v = el('video', { playsinline: '', preload: 'auto' });
+      v.volume = S.muted ? 0 : Math.max(0, Math.min(1, S.volume / 100)); v.muted = false;
+      v.addEventListener('ended', endVideo);
+      v.addEventListener('error', () => demoPanel(`La vidéo « ${url} » n'a pas pu être chargée. Vérifiez le chemin et le format (.mp4 ou .webm).`));
+      v.src = url;
+      vidEl.append(v, back);
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {
+        v.controls = true;
+        const pb = el('button', { type: 'button', class: 'vid-play' }, '▶ Lire la vidéo');
+        pb.addEventListener('click', () => { pb.remove(); v.play().catch(() => {}); });
+        vidEl.append(pb); pb.focus();
+      });
+    }
+  } else { vidEl.append(back); demoPanel("Aucune vidéo n'est configurée pour l'extinction."); }
+}
+function demoPanel(msg) {
+  const old = vidEl.querySelector('.vid-demo'); if (old) old.remove();
+  const v = vidEl.querySelector('video'); if (v) v.pause();
+  const cont = el('button', { type: 'button', class: 'xpbtn def' }, 'Continuer');
+  cont.addEventListener('click', endVideo);
+  const p = el('div', { class: 'vid-demo', role: 'dialog', 'aria-label': 'Lecteur vidéo de démonstration' },
+    el('div', { class: 'titlebar', style: 'margin:0 -4px' }, el('span', { class: 'ttl' }, "Lecteur d'extinction – démonstration")),
+    el('div', { class: 'screen' },
+      el('div', { style: 'font-size:34px' }, '▶'), el('div', {}, msg),
+      el('div', {}, 'Placez votre fichier vidéo à côté de cette page, puis renseignez dans le code :'),
+      el('code', {}, 'CONFIG.shutdownVideoUrl = "videos/extinction.mp4";')),
+    el('div', { class: 'ctl' }, el('span', {}, '⏵'), el('span', { class: 'bar' }), el('span', {}, '00:00'), cont));
+  vidEl.append(p); cont.focus();
+}
+function endVideo() {
+  if (vidEl.hidden) return;
+  const v = vidEl.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+  vidEl.hidden = true; vidEl.replaceChildren(); vidFs = false;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  closeAllWindows(); showOff('off');
+}
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement === vidEl) vidFs = true;
+  else if (vidFs && !vidEl.hidden) { vidFs = false; endVideo(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !vidEl.hidden) { e.preventDefault(); endVideo(); } }, true);
+
+/* ====================================================================
+   Initialisation
+   ==================================================================== */
+function init() {
+  document.title = 'Windows xp';
+  $('#startico').append(iconEl({ src: cfgI('start'), key: 'flag' }, 24));
+  $('#wflag').append(iconEl({ src: cfgI('start'), key: 'flag' }, 64));
+  buildShutdown(); paintVol(); applyWallpaper(); renderAll(); updateClock();
+  setInterval(updateClock, 1000);
+  startBoot();
+}
+init();
+</script>
+</body>
+</html>
