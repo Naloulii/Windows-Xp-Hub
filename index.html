@@ -2073,10 +2073,10 @@ let vidFs = false;
 function bumpRickroll(badge) {
   const localKey = 'xp-rickroll-local';
   const show = n => { badge.textContent = `Nombre de Rickroll : ${n}`; badge.classList.add('show'); };
-  fetch('https://api.counterapi.dev/v1/naloulii-windows-xp-hub/rickroll/up')
+  fetch('https://abacus.jasoncameron.dev/hit/naloulii-windows-xp-hub/rickroll')
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(d => {
-      const n = typeof d.count === 'number' ? d.count : 1;
+      const n = typeof d.value === 'number' ? d.value : 1;
       lsSet(localKey, String(n));
       show(n);
     })
