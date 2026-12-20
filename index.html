@@ -2110,9 +2110,8 @@ function startShutdown() {
       vidEl.append(iframe, badge, back, sdAnim);
       setTimeout(() => { sdAnim.classList.add('fade'); setTimeout(() => sdAnim.remove(), 550); revealUi(); }, 1100);
     } else {
-      const v = el('video', { playsinline: '', preload: 'auto' });
+      const v = el('video', { playsinline: '', preload: 'auto', loop: '' });
       v.volume = S.muted ? 0 : Math.max(0, Math.min(1, S.volume / 100)); v.muted = false;
-      v.addEventListener('ended', endVideo);
       v.addEventListener('error', () => { sdAnim.remove(); revealUi(); demoPanel(`La vidéo « ${url} » n'a pas pu être chargée. Vérifiez le chemin et le format (.mp4 ou .webm).`); });
       v.addEventListener('playing', () => { sdAnim.classList.add('fade'); setTimeout(() => sdAnim.remove(), 550); revealUi(); }, { once: true });
       v.src = url;
