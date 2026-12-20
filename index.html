@@ -263,10 +263,17 @@ input[type=text],input[type=url],input[type=file],input:not([type]),select,texta
 .sd-opt .ico{width:44px;height:44px}
 .sd-opt:hover,.sd-opt:focus-visible{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.6);outline:none}
 .sd-bot{display:flex;justify-content:flex-end;padding:10px 14px;background:linear-gradient(#0a47c9,#00309c)}
-#vidlayer{position:fixed;inset:0;z-index:12000;background:#000;display:grid;place-items:center}
+#vidlayer{position:fixed;inset:0;z-index:12000;background:#000;display:grid;place-items:center;opacity:0;transition:opacity .65s ease}
+#vidlayer.on{opacity:1}
 #vidlayer video{position:absolute;inset:0;width:100vw;height:100vh;object-fit:cover;background:#000}
-.vid-back{position:absolute;right:14px;bottom:14px;z-index:3;padding:6px 12px;border:1px solid rgba(255,255,255,.4);border-radius:3px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;opacity:.35;transition:opacity .2s}
-.vid-back:hover,.vid-back:focus-visible{opacity:1}
+.vid-back{position:absolute;right:16px;top:16px;z-index:4;width:36px;height:36px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s ease,background .2s}
+.vid-back.show{opacity:.75;pointer-events:auto}
+.vid-back.show:hover,.vid-back.show:focus-visible{opacity:1;background:rgba(227,75,50,.9)}
+.vid-count{position:absolute;left:16px;top:16px;z-index:4;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font:bold 12px var(--font);opacity:0;transition:opacity .4s ease;pointer-events:none}
+.vid-count.show{opacity:1}
+.vid-sd-anim{position:absolute;inset:0;z-index:5;background:#5a7edc;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:italic 26px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px 3px rgba(0,0,0,.5);transition:opacity .5s ease}
+.vid-sd-anim.fade{opacity:0;pointer-events:none}
+.vid-sd-anim .ico{width:54px;height:54px}
 .vid-play{position:absolute;z-index:2;padding:14px 26px;font-size:16px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff}
 .vid-demo{position:relative;z-index:2;width:min(560px,94vw);background:#0831d9;border-radius:8px 8px 0 0;padding:0 4px 4px;box-shadow:0 8px 30px rgba(0,0,0,.8)}
 .vid-demo .screen{background:#000;color:#cfe0ff;padding:26px 22px;min-height:190px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.5}
@@ -2056,13 +2063,34 @@ function showOffBlack() { offEl.hidden = false; offEl.innerHTML = ''; }
 
 /* ---------- Vidéo d'extinction plein écran ---------- */
 let vidFs = false;
+function bumpRickroll(badge) {
+  const localKey = 'xp-rickroll-local';
+  const show = n => { badge.textContent = `Nombre de Rickroll : ${n}`; badge.classList.add('show'); };
+  fetch('https://api.counterapi.dev/v1/naloulii-windows-xp-hub/rickroll/up')
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => {
+      const n = typeof d.count === 'number' ? d.count : 1;
+      lsSet(localKey, String(n));
+      show(n);
+    })
+    .catch(() => {
+      const n = (+(lsGet(localKey) || 0)) + 1;
+      lsSet(localKey, String(n));
+      show(n);
+    });
+}
 function startShutdown() {
   closeShutdownDialog(); hideStart();
-  vidEl.hidden = false; vidEl.replaceChildren();
+  vidEl.hidden = false; vidEl.classList.remove('on'); vidEl.replaceChildren();
+  requestAnimationFrame(() => requestAnimationFrame(() => vidEl.classList.add('on')));
   const url = CONFIG.shutdownVideoUrl;
-  const back = el('button', { type: 'button', class: 'vid-back' }, 'Rallumer le PC');
+  const back = el('button', { type: 'button', class: 'vid-back', 'aria-label': 'Fermer', title: 'Fermer' }, '✕');
   back.addEventListener('click', endVideo);
+  const badge = el('div', { class: 'vid-count', role: 'status' }, 'Nombre de Rickroll : …');
+  const sdAnim = el('div', { class: 'vid-sd-anim' }, iconEl({ src: cfgI('start'), key: 'flag' }, 54), el('div', {}, 'Arrêt de Windows en cours…'));
+  const revealUi = () => { back.classList.add('show'); badge.classList.add('show'); };
   try { const f = vidEl.requestFullscreen || vidEl.webkitRequestFullscreen; if (f) { const p = f.call(vidEl); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+  bumpRickroll(badge);
   if (url) {
     const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     if (ytMatch) {
@@ -2072,23 +2100,28 @@ function startShutdown() {
         allowfullscreen: '',
         style: 'position:absolute;inset:0;width:100vw;height:100vh;border:0;background:#000'
       });
-      vidEl.append(iframe, back);
+      vidEl.append(iframe, badge, back, sdAnim);
+      setTimeout(() => { sdAnim.classList.add('fade'); setTimeout(() => sdAnim.remove(), 550); revealUi(); }, 1100);
     } else {
       const v = el('video', { playsinline: '', preload: 'auto' });
       v.volume = S.muted ? 0 : Math.max(0, Math.min(1, S.volume / 100)); v.muted = false;
       v.addEventListener('ended', endVideo);
-      v.addEventListener('error', () => demoPanel(`La vidéo « ${url} » n'a pas pu être chargée. Vérifiez le chemin et le format (.mp4 ou .webm).`));
+      v.addEventListener('error', () => { sdAnim.remove(); revealUi(); demoPanel(`La vidéo « ${url} » n'a pas pu être chargée. Vérifiez le chemin et le format (.mp4 ou .webm).`); });
+      v.addEventListener('playing', () => { sdAnim.classList.add('fade'); setTimeout(() => sdAnim.remove(), 550); revealUi(); }, { once: true });
       v.src = url;
-      vidEl.append(v, back);
-      const p = v.play();
-      if (p && p.catch) p.catch(() => {
-        v.controls = true;
-        const pb = el('button', { type: 'button', class: 'vid-play' }, '▶ Lire la vidéo');
-        pb.addEventListener('click', () => { pb.remove(); v.play().catch(() => {}); });
-        vidEl.append(pb); pb.focus();
-      });
+      vidEl.append(v, badge, back, sdAnim);
+      setTimeout(() => {
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {
+          sdAnim.classList.add('fade'); setTimeout(() => sdAnim.remove(), 550); revealUi();
+          v.controls = true;
+          const pb = el('button', { type: 'button', class: 'vid-play' }, '▶ Lire la vidéo');
+          pb.addEventListener('click', () => { pb.remove(); v.play().catch(() => {}); });
+          vidEl.append(pb); pb.focus();
+        });
+      }, 950);
     }
-  } else { vidEl.append(back); demoPanel("Aucune vidéo n'est configurée pour l'extinction."); }
+  } else { vidEl.append(badge, back); revealUi(); demoPanel("Aucune vidéo n'est configurée pour l'extinction."); }
 }
 function demoPanel(msg) {
   const old = vidEl.querySelector('.vid-demo'); if (old) old.remove();
@@ -2107,7 +2140,7 @@ function demoPanel(msg) {
 function endVideo() {
   if (vidEl.hidden) return;
   const v = vidEl.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
-  vidEl.hidden = true; vidEl.replaceChildren(); vidFs = false;
+  vidEl.classList.remove('on'); vidEl.hidden = true; vidEl.replaceChildren(); vidFs = false;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   closeAllWindows(); showOff('off');
 }
